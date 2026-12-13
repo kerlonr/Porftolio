@@ -416,22 +416,6 @@ img {
   gap: 16px;
   margin-bottom: auto; /* fica no alto; o título desce para perto da base */
 }
-.ponto-vivo {
-  position: relative;
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--azul);
-}
-.ponto-vivo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--azul);
-  animation: pulsar 2s var(--suave) infinite;
-}
 .home-quem p {
   display: grid;
   font-size: 18px;
@@ -726,7 +710,7 @@ img {
 .secao {
   padding-top: clamp(80px, 9vw, 180px);
 }
-/* Título de seção: número pequeno + palavra gigante, cada um sobe da sua máscara. */
+/* Título de seção: palavra gigante que sobe da sua máscara. */
 .olho {
   display: flex;
   align-items: flex-start;
@@ -740,14 +724,6 @@ img {
 }
 .olho > span {
   display: block;
-}
-.olho-num {
-  margin-top: 0.4em;
-  font-size: max(14px, 0.14em);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--azul);
-  font-variant-numeric: tabular-nums;
 }
 .titulo-secao {
   display: grid;
@@ -1443,12 +1419,6 @@ img {
 @keyframes faixa {
   to {
     transform: translateX(-100%);
-  }
-}
-@keyframes pulsar {
-  to {
-    transform: scale(3);
-    opacity: 0;
   }
 }
 @keyframes girar {
