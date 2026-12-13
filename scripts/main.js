@@ -1,6 +1,6 @@
 // Comportamentos do portfólio (o movimento ligado à rolagem fica em scripts/movimento.js).
 //   1. Idioma (PT/EN) — inglês lido do próprio HTML, português de scripts/textos.js
-//   2. Efeito de digitação no título ("Hey, I'm ...") e terminal do topo (neofetch)
+//   2. Efeito de digitação no título ("Hey, I'm ..."); o terminal do topo fica em scripts/terminal.js
 //   Menu do celular (botão que abre o painel)
 //   Formulário de contato, seção ativa no menu e ano do rodapé
 
@@ -50,7 +50,7 @@ function aplicarIdioma(novo) {
   // O botão mostra o idioma para o qual ele troca.
   document.getElementById('trocar-idioma').textContent = novo === 'pt' ? 'EN' : 'PT';
   reiniciarDigitacao();
-  if (typeof reiniciarTerminal === 'function' && terminal) reiniciarTerminal();
+  if (typeof reiniciarTerminal === 'function') reiniciarTerminal(); // scripts/terminal.js
   // Avisa o movimento.js: textos trocados precisam ser divididos em palavras de novo.
   document.dispatchEvent(new CustomEvent('idioma-trocado'));
 }
@@ -97,90 +97,6 @@ function reiniciarDigitacao() {
   }
   temporizador = setTimeout(passo, 2000);
 }
-
-// ---------- Terminal do topo (neofetch) ----------
-// Digita "neofetch" e a resposta sai linha a linha: arte com as iniciais à esquerda, fatos do site à direita.
-// Só começa quando o terminal aparece na tela; o "tempo no ar" só atualiza enquanto ele está visível.
-const terminal = document.getElementById('terminal');
-const ARTE = [
-  '██╗  ██╗██████╗ ',
-  '██║ ██╔╝██╔══██╗',
-  '█████╔╝ ██████╔╝',
-  '██╔═██╗ ██╔══██╗',
-  '██║  ██╗██║  ██║',
-  '╚═╝  ╚═╝╚═╝  ╚═╝',
-  '',
-  '   ((( • )))    ',
-];
-const inicioVisita = Date.now();
-let temporizadorTerminal = null;
-let terminalVisto = false;
-let terminalNaTela = false;
-
-function tempoNoAr() {
-  const s = Math.floor((Date.now() - inicioVisita) / 1000);
-  return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
-}
-function montarNeofetch() {
-  const { campos } = NEOFETCH[idioma];
-  const largura = Math.max(...campos.map(([r]) => r.length)) + 1;
-  const info = [
-    '<span class="nf-l"><span class="nf-usuario">kerlon</span>@<span class="nf-host">portfolio</span></span>',
-    '<span class="nf-l nf-traco">' + '─'.repeat(16) + '</span>',
-    ...campos.map(([r, v]) => {
-      const valor = v.includes('{tempo}') ? v.replace('{tempo}', '<span class="nf-tempo">' + tempoNoAr() + '</span>') : v;
-      return `<span class="nf-l nf-campo" style="--rotulo: ${largura + 1}ch"><span class="nf-rotulo">${r}:</span><span>${valor}</span></span>`;
-    }),
-    '<span class="nf-l"> </span>',
-    '<span class="nf-l nf-cores"><i></i><i></i><i></i><i></i><i></i><i></i></span>',
-  ];
-  const arte = ARTE.map((l) => `<span class="nf-l">${l || ' '}</span>`);
-  return `<span class="nf"><span class="nf-arte">${arte.join('')}</span><span class="nf-info">${info.join('')}</span></span>`;
-}
-function reiniciarTerminal() {
-  clearTimeout(temporizadorTerminal);
-  const prompt = '<span class="t-prompt">$</span> ';
-  if (!terminalVisto && !poucoMovimento) {
-    terminal.innerHTML = prompt;
-    return;
-  }
-  if (poucoMovimento) {
-    terminal.innerHTML = `${prompt}neofetch\n${montarNeofetch()}\n${prompt}`;
-    terminal.querySelectorAll('.nf-l').forEach((l) => l.classList.add('on'));
-    return;
-  }
-  const comando = 'neofetch';
-  let letra = 0;
-  function digitar() {
-    letra += 1;
-    terminal.innerHTML = prompt + comando.slice(0, letra);
-    if (letra < comando.length) {
-      temporizadorTerminal = setTimeout(digitar, 60 + Math.random() * 60);
-      return;
-    }
-    temporizadorTerminal = setTimeout(() => {
-      terminal.innerHTML = `${prompt}${comando}\n${montarNeofetch()}\n${prompt}`;
-      // A resposta "cai" linha a linha, como num terminal de verdade (a arte e os fatos ao mesmo tempo).
-      [terminal.querySelectorAll('.nf-arte .nf-l'), terminal.querySelectorAll('.nf-info .nf-l')].forEach((linhas) =>
-        linhas.forEach((l, i) => setTimeout(() => l.classList.add('on'), 40 + i * 55)),
-      );
-    }, 350);
-  }
-  temporizadorTerminal = setTimeout(digitar, 300);
-}
-// Atualiza só o relógio (não redesenha o resto) e só com o terminal na tela.
-setInterval(() => {
-  if (!terminalNaTela) return;
-  const t = terminal.querySelector('.nf-tempo');
-  if (t) t.textContent = tempoNoAr();
-}, 1000);
-new IntersectionObserver((entradas) => {
-  terminalNaTela = entradas[0].isIntersecting;
-  if (terminalNaTela && !terminalVisto) {
-    terminalVisto = true;
-    reiniciarTerminal();
-  }
-}, { threshold: 0.25 }).observe(terminal);
 
 aplicarIdioma(idioma); // também inicia a digitação
 
