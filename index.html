@@ -144,15 +144,18 @@
           <p data-i18n="projetosSub">My main projects. Every other one, from robots to websites, is explained in the Acervo.</p>
         </header>
 
-        <!-- Bifrost: degradê azul → roxo da própria landing page (#3498db → #9b59b6). Prévia ao vivo do site. -->
-        <article class="projeto revelar">
-          <div class="tela">
-            <iframe data-src="https://bifrost.kerlonr.com.br" title="Bifrost preview" tabindex="-1" scrolling="no"></iframe>
-          </div>
-          <div class="texto">
+        <div class="vitrine" id="vitrine" style="--n: 3">
+          <div class="vitrine-fixa">
+            <ol class="vitrine-lista">
+          <li class="projeto ativo" data-i="0">
+            <figure class="janela miniatura">
+              <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">bifrost.kerlonr.com.br</span></div>
+              <img src="assets/img/bifrost.webp" width="1280" height="800" loading="lazy" decoding="async" data-i18n-attr="alt:bifrostAlt" alt="Bifrost site home page: One Bridge, Infinite Possibilities" />
+            </figure>
             <p class="etiqueta" data-i18n="bifrostEtiqueta">IoT landing page</p>
             <h3>Bifrost</h3>
-            <p data-i18n="bifrost1">An intelligent communication hub that connects and manages devices using different wireless technologies, seamlessly and efficiently.</p>
+            <div class="projeto-corpo"><div>
+              <p data-i18n="bifrost1">An intelligent communication hub that connects and manages devices using different wireless technologies, seamlessly and efficiently.</p>
             <p data-i18n="bifrost2">Sensors that speak different "languages" (ESP-NOW, LoRa, MQTT) send their messages to gateways, and a Raspberry Pi decides where each message goes, translating between protocols.</p>
             <ul class="chips">
               <li>Python</li>
@@ -164,18 +167,17 @@
               <a class="botao" href="https://bifrost.kerlonr.com.br" target="_blank" rel="noreferrer" data-i18n="visitarSite" data-i18n-attr="aria-label:visitarBifrost" aria-label="Visit the Bifrost site">Visit site</a>
               <a class="botao contorno" href="https://github.com/the-bifrost" target="_blank" rel="noreferrer" data-i18n="codigo" data-i18n-attr="aria-label:codigoBifrost" aria-label="Bifrost source code">Code</a>
             </div>
-          </div>
-        </article>
-
-        <!-- Atlas: azul-claro, a mesma cor dele no Acervo. -->
-        <article class="projeto revelar">
-          <div class="tela">
-            <div class="ilustracao" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="40" width="72" height="48" rx="10"/><rect x="38" y="50" width="44" height="24" rx="5"/><circle cx="52" cy="62" r="3"/><circle cx="68" cy="62" r="3"/><circle cx="38" cy="96" r="10"/><circle cx="82" cy="96" r="10"/><path d="M60 40V24M52 16a12 12 0 0 1 16 0M47 11a19 19 0 0 1 26 0"/></svg></div>
-          </div>
-          <div class="texto">
+            </div></div>
+          </li>
+          <li class="projeto" data-i="1">
+            <figure class="janela miniatura">
+              <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">acervo.kerlonr.com.br/projetos/atlas</span></div>
+              <img src="assets/img/atlas.webp" width="1400" height="875" loading="lazy" decoding="async" data-i18n-attr="alt:atlasAlt" alt="Home page of the Atlas project site, with the two-eye logo of the robot" />
+            </figure>
             <p class="etiqueta" data-i18n="atlasEtiqueta">Robotics, at SETREM</p>
             <h3>Atlas</h3>
-            <p data-i18n="atlas1">The robot of the Computer Engineering course at SETREM: it drives, finds its position, talks and shows its data in an app.</p>
+            <div class="projeto-corpo"><div>
+              <p data-i18n="atlas1">The robot of the Computer Engineering course at SETREM: it drives, finds its position, talks and shows its data in an app.</p>
             <p data-i18n="atlas2">It is split in three parts: the body (motors, GPS, Wi-Fi and telemetry on a Raspberry Pi), the face (an animated face with voice and AI chat) and the controller (a Flutter app that drives it over Bluetooth).</p>
             <ul class="chips">
               <li>Python</li>
@@ -187,18 +189,17 @@
               <a class="botao" href="https://github.com/setrem-robot/orquestrador" target="_blank" rel="noreferrer" data-i18n="codigo" data-i18n-attr="aria-label:codigoAtlas" aria-label="Atlas source code">Code</a>
               <a class="botao contorno" href="https://acervo.kerlonr.com.br/en/projetos/atlas" data-i18n-attr="href:acervoAtlas" data-i18n="verNoAcervo">See in the Acervo</a>
             </div>
-          </div>
-        </article>
-
-        <!-- Câmara 7: vermelho e laranja de radiação, a cor dele no Acervo. -->
-        <article class="projeto revelar">
-          <div class="tela">
-            <div class="ilustracao" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 104V58a42 42 0 0 1 84 0v46"/><path d="M32 104V60a28 28 0 0 1 56 0v44"/><path d="M8 104h104M40 92h40M44 104l4-12M76 104l-4-12"/><circle cx="60" cy="66" r="4"/><path d="M60 56a10 10 0 0 0-8.7 5M68.7 61A10 10 0 0 0 60 56M51.3 71a10 10 0 0 0 17.4 0"/></svg></div>
-          </div>
-          <div class="texto">
+            </div></div>
+          </li>
+          <li class="projeto" data-i="2">
+            <figure class="janela miniatura">
+              <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">github.com/kerlonr/camara-7</span></div>
+              <img src="assets/img/camara7.webp" width="1344" height="840" loading="lazy" decoding="async" data-i18n-attr="alt:camaraAlt" alt="Câmara 7 title screen: pixel-art power plant at night under the game logo" />
+            </figure>
             <p class="etiqueta" data-i18n="camaraEtiqueta">Game</p>
             <h3>Câmara 7</h3>
-            <p data-i18n="camara1">A 2D mining and horror game set in a fictional mine near Chernobyl, April 1986. You play a Shift C miner and slowly uncover what lies behind Chamber 7.</p>
+            <div class="projeto-corpo"><div>
+              <p data-i18n="camara1">A 2D mining and horror game set in a fictional mine near Chernobyl, April 1986. You play a Shift C miner and slowly uncover what lies behind Chamber 7.</p>
             <p data-i18n="camara2">Built in Godot in pixel art, with a Windows installer and automatic updates: the game downloads only the new content (about 4 MB), checks its integrity and never touches your saves.</p>
             <ul class="chips">
               <li>Godot</li>
@@ -209,8 +210,26 @@
               <a class="botao" href="https://github.com/kerlonr/camara-7/releases/latest" target="_blank" rel="noreferrer" data-i18n="baixar" data-i18n-attr="aria-label:baixarCamara" aria-label="Download Câmara 7">Download</a>
               <a class="botao contorno" href="https://github.com/kerlonr/camara-7" target="_blank" rel="noreferrer" data-i18n="codigo" data-i18n-attr="aria-label:codigoCamara" aria-label="Câmara 7 source code">Code</a>
             </div>
+            </div></div>
+          </li>
+            </ol>
+            <!-- Moldura fixa: cada projeto aparece aqui enquanto você rola (só no desktop; no celular cada um traz sua imagem). -->
+            <div class="tela" aria-hidden="true">
+            <figure class="janela ativa" data-i="0">
+              <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">bifrost.kerlonr.com.br</span></div>
+              <img src="assets/img/bifrost.webp" width="1280" height="800" loading="lazy" decoding="async" alt="" />
+            </figure>
+            <figure class="janela" data-i="1">
+              <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">acervo.kerlonr.com.br/projetos/atlas</span></div>
+              <img src="assets/img/atlas.webp" width="1400" height="875" loading="lazy" decoding="async" alt="" />
+            </figure>
+            <figure class="janela" data-i="2">
+              <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">github.com/kerlonr/camara-7</span></div>
+              <img src="assets/img/camara7.webp" width="1344" height="840" loading="lazy" decoding="async" alt="" />
+            </figure>
+            </div>
           </div>
-        </article>
+        </div>
 
         <!-- Todos os outros projetos ficam explicados no Acervo. -->
         <a class="acervo revelar" href="https://acervo.kerlonr.com.br/en/" data-i18n-attr="href:acervoLink">

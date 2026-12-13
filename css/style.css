@@ -508,128 +508,152 @@ img {
 }
 
 /* --- Projects --- */
-.projeto {
+/*
+  Estilo Termius: a lista fica à esquerda e a moldura fixa à direita. Rolar a página troca o projeto ativo
+  (o JS põe .ativo no item e na janela). O trecho de rolagem tem 1 tela por projeto (--n).
+  No celular tudo vira uma pilha normal, com a imagem dentro de cada projeto.
+*/
+.vitrine {
+  height: calc(var(--n) * 80vh + 20vh);
+}
+.vitrine-fixa {
+  position: sticky;
+  top: 72px;
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: clamp(24px, 5vw, 80px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: clamp(32px, 5vw, 80px);
   align-items: center;
-  padding-block: 56px;
-  border-top: 1px solid var(--divisoria);
+  height: calc(100vh - 96px);
+  min-height: 560px;
 }
-/* Projetos pares espelhados (tela à direita): ritmo de ziguezague no desktop. */
-.projeto:nth-of-type(even) {
-  grid-template-columns: 1fr 1.3fr;
-}
-.projeto:nth-of-type(even) .tela {
-  order: 2;
-}
-/* "Tela" com a prévia ao vivo do site; o JS ajusta a escala do iframe (--escala). */
-.tela {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--superficie);
-  box-shadow: 0 0 0 8px var(--superficie), var(--sombra);
-  /*
-    Carta 3D: o JS (scripts/main.js, "Carta 3D") põe em --rx/--ry a posição do mouse
-    (-0.5 a 0.5) e em --mx/--my a mesma posição em %. O lado onde o mouse está vem
-    para a frente, e a tela toda se aproxima (translateZ + scale).
-  */
-  --rx: 0;
-  --ry: 0;
-  --perto: 0; /* 1 com o mouse em cima, 0 fora */
-  transform: perspective(900px) rotateY(calc(var(--rx) * -16deg)) rotateX(calc(var(--ry) * 12deg))
-    translateZ(calc(var(--perto) * 40px)) scale(calc(1 + var(--perto) * 0.03));
-  transition: transform var(--duracao-carta, 0.6s) var(--suave);
-  will-change: transform;
-}
-/* Enquanto o mouse se move, a resposta é quase imediata; ao sair, volta devagar. */
-.tela.inclinando {
-  --duracao-carta: 0.12s;
-}
-/* Reflexo de luz que segue o mouse por cima da tela. */
-.tela::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.28), transparent 50%);
-  opacity: var(--perto);
-  transition: opacity 0.4s;
-}
-.tela iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1280px;
-  height: 800px;
-  border: 0;
-  transform: scale(var(--escala, 0.4));
-  transform-origin: 0 0;
-  pointer-events: none; /* é só uma prévia; o botão "See More" abre o site */
-}
-/* Projeto sem site: ilustração de traço na cor do projeto, com brilho do degradê. */
-.tela .ilustracao {
+.vitrine-lista {
   display: grid;
-  place-items: center;
-  height: 100%;
-  color: var(--c);
-  background: color-mix(in srgb, var(--c) 8%, var(--superficie));
+  gap: 0;
+  padding: 0;
+  list-style: none;
 }
-.tela .ilustracao svg {
-  width: auto;
-  height: 62%;
+.projeto {
+  padding: 20px 0 20px 28px;
+  border-left: 2px solid var(--divisoria);
+  cursor: pointer;
+  transition: border-color 0.4s var(--suave);
+}
+.projeto.ativo {
+  border-left-color: var(--azul);
+  cursor: default;
+}
+.projeto .etiqueta,
+.projeto h3 {
+  transition: color 0.4s var(--suave), opacity 0.4s var(--suave);
+}
+.projeto:not(.ativo) .etiqueta,
+.projeto:not(.ativo) h3 {
+  opacity: 0.45;
+}
+.projeto:not(.ativo):hover .etiqueta,
+.projeto:not(.ativo):hover h3 {
+  opacity: 0.8;
 }
 .etiqueta {
-  color: var(--c);
+  color: var(--azul);
   font-weight: 600;
   font-size: 15px;
 }
 .projeto h3 {
-  font-size: clamp(32px, 4vw, 44px);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.1;
-  margin: 4px 0 18px;
+  margin: 2px 0 0;
 }
-/* Traço com o degradê do projeto embaixo do nome; cresce quando o projeto aparece. */
-.projeto h3::after {
-  content: '';
-  display: block;
-  width: 56px;
-  height: 4px;
-  margin-top: 12px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--c), var(--c2));
-  transform-origin: 0 50%;
-  transition: transform 0.8s 0.3s var(--suave);
+/* Descrição abre no item ativo (a altura anima por grade; o texto continua no HTML o tempo todo). */
+.projeto-corpo {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.55s var(--suave), opacity 0.4s var(--suave);
 }
-.js .projeto:not(.visivel) h3::after {
-  transform: scaleX(0);
+.projeto-corpo > div {
+  min-height: 0;
+  overflow: hidden;
 }
-.projeto .texto > p:not(.etiqueta) {
+.projeto.ativo .projeto-corpo {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition-delay: 0.1s;
+}
+.projeto-corpo p {
+  margin-top: 16px;
   font-size: 17px;
   line-height: 1.6;
   color: var(--texto-2);
   max-width: 60ch;
 }
-.projeto .texto > p + p {
+.projeto-corpo p + p {
   margin-top: 12px;
-}
-.projeto .texto a:not(.botao) {
-  color: var(--c);
-}
-.projeto .texto a:not(.botao):hover {
-  text-decoration: underline;
 }
 .projeto .chips {
   margin-top: 20px;
 }
 .projeto .acoes {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 24px;
+}
+.miniatura {
+  display: none;
+}
+
+/* Moldura fixa à direita: as janelas ficam empilhadas na mesma célula e trocam com fade e escala. */
+.tela {
+  position: relative;
+  display: grid;
+  border: 1px solid var(--divisoria);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--fundo);
+  box-shadow: var(--sombra);
+  /*
+    Carta 3D: o JS (scripts/main.js, "Carta 3D") põe em --rx/--ry a posição do mouse (-0.5 a 0.5)
+    e em --mx/--my a mesma posição em %. O lado do mouse vem para a frente, e a tela se aproxima.
+  */
+  --rx: 0;
+  --ry: 0;
+  --perto: 0; /* 1 com o mouse em cima, 0 fora */
+  transform: perspective(900px) rotateY(calc(var(--rx) * -10deg)) rotateX(calc(var(--ry) * 8deg))
+    translateZ(calc(var(--perto) * 24px)) scale(calc(1 + var(--perto) * 0.02));
+  transition: transform var(--duracao-carta, 0.6s) var(--suave);
+  will-change: transform;
+}
+.tela.inclinando {
+  --duracao-carta: 0.12s;
+}
+/* Reflexo de luz que segue o mouse. */
+.tela::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.22), transparent 50%);
+  opacity: var(--perto);
+  transition: opacity 0.4s;
+}
+.tela .janela {
+  grid-area: 1 / 1;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 0;
+  scale: 0.96;
+  transition: opacity 0.5s var(--suave), scale 0.7s var(--suave);
+}
+.tela .janela.ativa {
+  opacity: 1;
+  scale: 1;
 }
 
 /* Cartão que leva ao Acervo (todos os projetos). */
@@ -892,20 +916,6 @@ img {
   opacity: 1;
   transform: none;
 }
-/* A prévia do projeto entra deslizando de lado. */
-.js .projeto.revelar .tela {
-  translate: -32px 0;
-  transition:
-    translate 0.9s var(--suave),
-    transform var(--duracao-carta, 0.6s) var(--suave);
-}
-.js .projeto:nth-of-type(even).revelar:not(.visivel) .tela {
-  translate: 32px 0;
-}
-.js .projeto.revelar.visivel .tela {
-  translate: 0 0;
-}
-
 /*
   Movimento ligado à rolagem (estilo Apple): o hero se afasta ao sair, os títulos sobem ao entrar e as telas
   dos projetos crescem até o tamanho final. Só transform/opacity/scale, sem JS; navegador sem suporte
@@ -917,21 +927,11 @@ img {
     animation-timeline: view();
     animation-range: entry 5% entry 55%;
   }
-  .tela {
-    animation: tela-entra linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 40%;
-  }
 }
 @keyframes titulo-entra {
   from {
     opacity: 0;
     translate: 0 36px;
-  }
-}
-@keyframes tela-entra {
-  from {
-    scale: 0.88;
   }
 }
 
@@ -949,9 +949,6 @@ img {
   .js .revelar .chips li {
     opacity: 1;
     transform: none;
-  }
-  .js .projeto.revelar .tela {
-    translate: 0 0;
   }
   .progresso {
     display: none;
@@ -974,22 +971,47 @@ img {
   #contact {
     display: block;
   }
+  /* Projetos: sem moldura fixa; cada um é uma pilha com a imagem e o texto inteiro à vista. */
+  .vitrine {
+    height: auto;
+  }
+  .vitrine-fixa {
+    position: static;
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+  .tela {
+    display: none;
+  }
+  .projeto {
+    padding: 40px 0;
+    border-left: 0;
+    border-top: 1px solid var(--divisoria);
+    cursor: default;
+  }
+  .projeto:not(.ativo) .etiqueta,
+  .projeto:not(.ativo) h3 {
+    opacity: 1;
+  }
+  .projeto-corpo {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .miniatura {
+    display: block;
+    margin-bottom: 24px;
+    max-width: none;
+    box-shadow: var(--sombra);
+  }
   #contact .titulo-secao {
     position: static;
     margin-bottom: 40px;
   }
 }
 @media (max-width: 860px) {
-  .sobre,
-  .projeto,
-  .projeto:nth-of-type(even) {
+  .sobre {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .projeto:nth-of-type(even) .tela {
-    order: 0;
-  }
-  .js .projeto:nth-of-type(even).revelar:not(.visivel) .tela {
-    translate: -32px 0;
   }
   .acervo {
     flex-direction: column;

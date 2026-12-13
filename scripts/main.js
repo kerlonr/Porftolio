@@ -139,6 +139,58 @@ document.querySelectorAll('.tela iframe[data-src]').forEach((iframe) => {
   carregarPrevia.observe(iframe.parentElement);
 });
 
+// ---------- Projetos fixos (estilo Termius) ----------
+// No desktop a seção fica "presa" e a rolagem troca o projeto ativo. Abaixo de 1000px é uma pilha normal.
+const vitrine = document.getElementById('vitrine');
+const itensProjeto = [...vitrine.querySelectorAll('.projeto')];
+const janelasProjeto = [...vitrine.querySelectorAll('.tela .janela')];
+const desktopVitrine = matchMedia('(min-width: 1001px)');
+let ativoProjeto = -1;
+
+function ativarProjeto(i) {
+  if (i === ativoProjeto) return;
+  ativoProjeto = i;
+  itensProjeto.forEach((el, k) => el.classList.toggle('ativo', k === i));
+  janelasProjeto.forEach((el, k) => el.classList.toggle('ativa', k === i));
+}
+
+// Posição de rolagem (em px da página) em que o projeto i fica ativo.
+function posicaoProjeto(i) {
+  const topo = vitrine.getBoundingClientRect().top + scrollY - 72;
+  const trecho = vitrine.offsetHeight - vitrine.firstElementChild.offsetHeight - 24;
+  return topo + (trecho * (i + 0.5)) / itensProjeto.length;
+}
+
+function atualizarVitrine() {
+  if (!desktopVitrine.matches) return;
+  const topo = vitrine.getBoundingClientRect().top - 72;
+  const trecho = vitrine.offsetHeight - vitrine.firstElementChild.offsetHeight - 24;
+  const p = Math.min(Math.max(-topo / trecho, 0), 0.9999);
+  ativarProjeto(Math.floor(p * itensProjeto.length));
+}
+let quadro = 0;
+addEventListener('scroll', () => {
+  if (!quadro) quadro = requestAnimationFrame(() => ((quadro = 0), atualizarVitrine()));
+}, { passive: true });
+desktopVitrine.addEventListener('change', () => {
+  ativoProjeto = -1;
+  if (desktopVitrine.matches) atualizarVitrine();
+  else itensProjeto.forEach((el) => el.classList.add('ativo'));
+});
+atualizarVitrine();
+if (!desktopVitrine.matches) itensProjeto.forEach((el) => el.classList.add('ativo'));
+
+// Clicar num projeto da lista (ou focar um link dele pelo teclado) leva a rolagem até ele.
+itensProjeto.forEach((el, i) => {
+  const ir = () => {
+    if (!desktopVitrine.matches || i === ativoProjeto) return;
+    scrollTo({ top: posicaoProjeto(i), behavior: poucoMovimento ? 'auto' : 'smooth' });
+    ativarProjeto(i);
+  };
+  el.addEventListener('click', (e) => !e.target.closest('a') && ir());
+  el.addEventListener('focusin', ir);
+});
+
 // ---------- Carta 3D ----------
 // Ao passar o mouse, a tela do projeto inclina para o lado do mouse e vem para a frente.
 // Só com mouse de verdade (no celular não existe "passar por cima") e sem pedido de menos movimento.
