@@ -264,11 +264,17 @@ const janelasProjeto = [...vitrine.querySelectorAll('.tela .janela')];
 const desktopVitrine = matchMedia('(min-width: 1001px)');
 let ativoProjeto = -1;
 
+const contadorAtual = document.getElementById('contador-atual');
 function ativarProjeto(i) {
   if (i === ativoProjeto) return;
+  const anterior = ativoProjeto;
   ativoProjeto = i;
   itensProjeto.forEach((el, k) => el.classList.toggle('ativo', k === i));
-  janelasProjeto.forEach((el, k) => el.classList.toggle('ativa', k === i));
+  janelasProjeto.forEach((el, k) => {
+    el.classList.toggle('ativa', k === i);
+    el.classList.toggle('saiu', k === anterior); // a anterior fica por baixo enquanto a nova é revelada
+  });
+  contadorAtual.textContent = String(i + 1).padStart(2, '0');
 }
 
 // Posição de rolagem (em px da página) em que o projeto i fica ativo.
@@ -283,7 +289,9 @@ function atualizarVitrine() {
   const topo = vitrine.getBoundingClientRect().top - 72;
   const trecho = vitrine.offsetHeight - vitrine.firstElementChild.offsetHeight - 24;
   const p = Math.min(Math.max(-topo / trecho, 0), 0.9999);
-  ativarProjeto(Math.floor(p * itensProjeto.length));
+  const i = Math.floor(p * itensProjeto.length);
+  ativarProjeto(i);
+  itensProjeto[i].style.setProperty('--prog', Math.max(0.08, p * itensProjeto.length - i).toFixed(3));
 }
 let quadro = 0;
 addEventListener('scroll', () => {
@@ -307,6 +315,19 @@ itensProjeto.forEach((el, i) => {
   el.addEventListener('click', (e) => !e.target.closest('a') && ir());
   el.addEventListener('focusin', ir);
 });
+
+// ---------- Luz nos cartões ----------
+// Um brilho leve segue o mouse dentro dos cartões (só com mouse e sem pedido de menos movimento).
+if (!poucoMovimento && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.querySelectorAll('.bloco, .acervo, .contato').forEach((el) => {
+    el.classList.add('luz');
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--sx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--sy', `${e.clientY - r.top}px`);
+    });
+  });
+}
 
 // ---------- Carta 3D ----------
 // Ao passar o mouse, a tela do projeto inclina para o lado do mouse e vem para a frente.
