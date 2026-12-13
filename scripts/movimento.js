@@ -490,6 +490,86 @@
         });
       }
 
+      // ---------- 10. Fio de sinal ----------
+      // Uma trilha fina na margem esquerda de cada seção, como um fio de circuito: entra pelo alto, passa por um nó
+      // ao lado do título (que acende e liga um ramo até ele) e segue até o fim da seção. Desenha com a rolagem, com
+      // um pacote de luz na ponta. Só desktop com movimento (sem isso não existe). Decorativo (aria-hidden).
+      if (desktop) {
+        const NS = 'http://www.w3.org/2000/svg';
+        const fios = [
+          ['#about', null],
+          ['#projects', '.titulo-secao'], // nos projetos o fio para no título: depois vem o trilho preso
+          ['#contact', null],
+        ];
+        fios.forEach(([sel, ateSel]) => {
+          const secao = $(sel);
+          const titulo = $('.olho', secao);
+          if (!secao || !titulo) return;
+          const svg = document.createElementNS(NS, 'svg');
+          svg.setAttribute('class', 'fio');
+          svg.setAttribute('aria-hidden', 'true');
+          svg.innerHTML = '<path class="fio-trilha"/><path class="fio-sinal"/><path class="fio-ramo"/><circle class="fio-no" r="5"/><circle class="fio-pacote" r="3.5"/>';
+          secao.prepend(svg);
+          const [trilha, sinal, ramo, no, pacote] = svg.children;
+          let comprimento = 1;
+          let noEm = 0.3; // fração do fio onde fica o nó
+          const montar = () => {
+            const rs = secao.getBoundingClientRect();
+            const rt = titulo.getBoundingClientRect();
+            const fim = ateSel ? $(ateSel, secao).getBoundingClientRect().bottom - rs.top : rs.height;
+            const x = Math.round((rt.left - rs.left) / 2);
+            const yNo = Math.round(rt.top - rs.top + Math.min(rt.height / 2, 70));
+            svg.setAttribute('width', x + 40);
+            svg.setAttribute('height', Math.round(fim));
+            svg.setAttribute('viewBox', `0 0 ${x + 40} ${Math.round(fim)}`);
+            const d = `M${x} 0V${Math.round(fim)}`;
+            trilha.setAttribute('d', d);
+            sinal.setAttribute('d', d);
+            ramo.setAttribute('d', `M${x} ${yNo}H${Math.round(rt.left - rs.left - 14)}`);
+            no.setAttribute('cx', x);
+            no.setAttribute('cy', yNo);
+            comprimento = Math.max(1, fim);
+            noEm = yNo / comprimento;
+            sinal.style.strokeDasharray = comprimento;
+            const lr = ramo.getTotalLength();
+            ramo.style.strokeDasharray = lr;
+            ramo.dataset.l = lr;
+          };
+          montar();
+          const pintar = (p) => {
+            sinal.style.strokeDashoffset = comprimento * (1 - p);
+            const pt = sinal.getPointAtLength(comprimento * p);
+            pacote.setAttribute('cx', pt.x);
+            pacote.setAttribute('cy', pt.y);
+            pacote.style.opacity = p > 0.002 && p < 0.998 ? 1 : 0;
+            const aceso = p >= noEm;
+            no.classList.toggle('aceso', aceso);
+            ramo.style.strokeDashoffset = aceso ? 0 : ramo.dataset.l;
+          };
+          const st = ScrollTrigger.create({
+            trigger: secao,
+            start: 'top 75%',
+            end: () => (ateSel ? `+=${$(ateSel, secao).getBoundingClientRect().bottom - secao.getBoundingClientRect().top}` : 'bottom 75%'),
+            invalidateOnRefresh: true,
+            onRefresh: (self) => {
+              montar();
+              pintar(self.progress);
+            },
+            onUpdate: (self) => pintar(self.progress),
+          });
+          pintar(st.progress);
+          const aoTrocar = () => requestAnimationFrame(() => {
+            montar();
+            pintar(st.progress);
+          });
+          document.addEventListener('idioma-trocado', aoTrocar);
+          limpar.push(() => {
+            document.removeEventListener('idioma-trocado', aoTrocar);
+            svg.remove();
+          });
+        });
+      }
+
       return () => limpar.forEach((f) => f());
     },
   );

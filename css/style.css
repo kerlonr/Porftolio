@@ -1445,6 +1445,50 @@ img {
   padding-bottom: 0.04em;
 }
 
+/* Fio de sinal (movimento.js): trilha fina na margem esquerda das seções, desenhada com a rolagem. */
+#about,
+#projects,
+#contact {
+  position: relative;
+}
+.fio {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.fio path {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.fio-trilha {
+  stroke: var(--divisoria);
+  opacity: 0.6;
+}
+.fio-sinal,
+.fio-ramo {
+  stroke: var(--azul);
+}
+.fio-ramo {
+  transition: stroke-dashoffset 0.6s var(--suave);
+}
+.fio-no {
+  fill: var(--fundo);
+  stroke: var(--divisoria);
+  stroke-width: 1.5;
+  transition: fill 0.3s, stroke 0.3s;
+}
+.fio-no.aceso {
+  fill: var(--azul);
+  stroke: var(--azul);
+}
+.fio-pacote {
+  fill: var(--azul);
+  filter: drop-shadow(0 0 4px rgb(37 99 235 / 0.6));
+}
+
 /* Cursor: uma bola pequena que segue o mouse e cresce em cima do que é clicável (só existe com mouse). */
 .cursor-bola {
   position: fixed;
