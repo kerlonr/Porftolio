@@ -139,29 +139,26 @@
       });
 
       // ---------- 4. Palco ----------
-      // A janela começa a se endireitar assim que aparece por baixo (não espera chegar ao topo);
-      // no desktop ela fica presa um instante já reta, enquanto a lista lateral entra.
-      const janela = $('.palco .janela');
+      // Estilo Termius: a janela aparece já na primeira tela, inclinada 20° e um pouco ampliada,
+      // e achata conforme a página rola: fica reta quando o topo da janela chega logo abaixo da barra. Sem prender a página.
       gsap.fromTo(
-        janela,
-        { rotateX: desktop ? 34 : 22, scale: desktop ? 0.7 : 0.9, yPercent: desktop ? 6 : 0 },
+        '.palco .janela',
+        { rotateX: 20, scale: 1.06 },
         {
           rotateX: 0,
           scale: 1,
-          yPercent: 0,
-          ease: 'power1.out',
-          scrollTrigger: { trigger: '.palco', start: 'top bottom', end: desktop ? 'top top' : 'top 25%', scrub: desktop ? 0.6 : true },
+          ease: 'none',
+          scrollTrigger: { trigger: '.palco', start: 0, end: 'top 96px', scrub: 0.4, invalidateOnRefresh: true },
         },
       );
       if (desktop) {
-        ScrollTrigger.create({ trigger: '.palco', start: 'top top', end: '+=45%', pin: true, anticipatePin: 1 });
         gsap.from('.app-item, .app-rotulo', {
           x: -24,
           opacity: 0,
           stagger: 0.05,
           duration: 0.7,
           ease: 'expo.out',
-          scrollTrigger: { trigger: '.palco', start: 'top 35%' },
+          scrollTrigger: { trigger: '.palco', start: 'top 60%' },
         });
       }
 

@@ -1,12 +1,10 @@
-// Terminal interativo do topo. Usa `idioma` e `poucoMovimento` do main.js e os textos de TERM (scripts/textos.js).
-//   - Ao aparecer na tela: digita "neofetch" e mostra quem sou eu.
-//   - Botões (atalhos e barra lateral) e comandos digitados: print kr.gcode, bifrost route, atlas, ls, cat, cd, help, clear.
-//   - A saída é visual (aria-hidden); o resumo de cada comando vai para #terminal-status (leitor de tela).
-//   - Animações só rodam com o terminal na tela; com "menos movimento" mostram direto o quadro final.
+// Terminal do topo: roda sozinho, em ciclo, sem interação. Usa `idioma` e `poucoMovimento` do main.js e TERM (textos.js).
+//   neofetch → print kr.gcode (impressão 3D) → bifrost route → ssh atlas → recomeça.
+//   Cada cena digita o comando, mostra a resposta animada e espera um pouco. A barra lateral marca o item da cena.
+//   Só anda com o terminal na tela; com "menos movimento" mostra o neofetch parado.
 
 const terminal = document.getElementById('terminal');
-const terminalEntrada = document.getElementById('comando');
-const terminalStatus = document.getElementById('terminal-status');
+const caixaTerminal = terminal.parentElement;
 const temMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 const ARTE = [
@@ -17,54 +15,81 @@ const ARTE = [
   '██║  ██╗██║  ██║',
   '╚═╝  ╚═╝╚═╝  ╚═╝',
 ];
-const COMANDOS = ['help', 'ajuda', 'neofetch', 'print kr.gcode', 'imprimir', 'bifrost route', 'atlas', 'ls', 'cat bifrost', 'cat atlas', 'cat camara-7', 'cat acervo', 'cd about', 'cd projects', 'cd contact', 'cd sobre', 'cd projetos', 'cd contato', 'clear', 'limpar'];
-
 const inicioVisita = Date.now();
 let terminalVisto = false;
 let terminalNaTela = false;
-let animacao = null; // a animação em curso (impressão, rota, Atlas): parar() antes de começar outra
-let digitando = null;
-const historico = [];
-let posHistorico = 0;
+let rodada = 0; // muda a cada reinício: uma sequência antiga para sozinha
+let pararCena = null;
 
 const tx = () => TERM[idioma];
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const esperar = (ms) => new Promise((r) => (digitando = setTimeout(r, ms)));
 
 function tempoNoAr() {
   const s = Math.floor((Date.now() - inicioVisita) / 1000);
   return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
 }
-function avisar(texto) {
-  terminalStatus.textContent = '';
-  requestAnimationFrame(() => (terminalStatus.textContent = texto));
+// Espera que só conta com o terminal na tela (fora dela, a sequência fica parada onde estava).
+function esperar(ms, minha) {
+  return new Promise((ok) => {
+    let falta = ms;
+    const id = setInterval(() => {
+      if (minha !== rodada) {
+        clearInterval(id);
+        return;
+      }
+      if (terminalNaTela) falta -= 50;
+      if (falta <= 0) {
+        clearInterval(id);
+        ok();
+      }
+    }, 50);
+  });
 }
-
-// ---------- Saída ----------
-// Cada comando vira um bloco: a linha do prompt e a resposta. Guarda só os últimos blocos.
-function novoBloco(comando) {
-  const bloco = document.createElement('div');
-  bloco.className = 't-bloco';
-  bloco.innerHTML = `<span class="t-linha"><span class="t-prompt">$</span> ${esc(comando)}</span><div class="t-saida-bloco"></div>`;
-  terminal.append(bloco);
-  while (terminal.children.length > 6) terminal.firstElementChild.remove();
-  return bloco.lastElementChild;
+// Repete `quadro(i)` a cada `ms` até ele devolver false (pausa fora da tela).
+function animar(ms, minha, quadro) {
+  return new Promise((ok) => {
+    let i = 0;
+    const id = setInterval(() => {
+      if (minha !== rodada) {
+        clearInterval(id);
+        return;
+      }
+      if (!terminalNaTela) return;
+      if (quadro(i++) === false) {
+        clearInterval(id);
+        ok();
+      }
+    }, ms);
+  });
+}
+function marcarLateral(cena) {
+  document.querySelectorAll('.app-item').forEach((el) => el.classList.toggle('ativo', el.dataset.cena === cena));
 }
 function rolarFim() {
-  const pre = terminal.parentElement;
-  pre.scrollTop = pre.scrollHeight;
-}
-// Botões e links dentro da saída: atalho para o mouse (o teclado usa o campo e os botões de baixo).
-function botaoCmd(cmd, texto = cmd) {
-  return `<button type="button" class="t-cmd" data-cmd="${esc(cmd)}" tabindex="-1">${esc(texto)}</button>`;
-}
-function link(texto, alvo) {
-  if (alvo.startsWith('cmd:')) return botaoCmd(alvo.slice(4), `→ ${texto}`);
-  return `<a class="t-link" href="${alvo}" target="_blank" rel="noreferrer" tabindex="-1">→ ${esc(texto)} ↗</a>`;
+  caixaTerminal.scrollTop = caixaTerminal.scrollHeight;
 }
 
-// ---------- Comandos ----------
-function neofetch(saida) {
+// Digita o comando no prompt e devolve a caixa onde vai a resposta.
+async function comando(texto, minha) {
+  terminal.innerHTML = '';
+  const linha = document.createElement('span');
+  linha.className = 't-linha';
+  terminal.append(linha);
+  for (let i = 0; i <= texto.length; i++) {
+    linha.innerHTML = `<span class="t-prompt">$</span> ${esc(texto.slice(0, i))}<span class="t-cursor"></span>`;
+    await esperar(i === 0 ? 500 : 55 + Math.random() * 45, minha);
+    if (minha !== rodada) return null;
+  }
+  linha.innerHTML = `<span class="t-prompt">$</span> ${esc(texto)}`;
+  const saida = document.createElement('div');
+  saida.className = 't-saida-bloco';
+  terminal.append(saida);
+  await esperar(250, minha);
+  return minha === rodada ? saida : null;
+}
+
+// ---------- Cenas ----------
+function neofetch(saida, estatico = false) {
   const campos = tx().neofetch;
   const largura = Math.max(...campos.map(([r]) => r.length)) + 2;
   const info = [
@@ -77,115 +102,69 @@ function neofetch(saida) {
     '<span class="nf-l nf-cores"><i></i><i></i><i></i><i></i><i></i><i></i></span>',
   ];
   const arte = [...ARTE, '', '   ((( • )))    '].map((l) => `<span class="nf-l">${l || ' '}</span>`);
-  saida.innerHTML = `<span class="nf"><span class="nf-arte">${arte.join('')}</span><span class="nf-info">${info.join('')}</span></span><span class="t-dica">${tx().dica}</span>`;
-  const linhas = saida.querySelectorAll('.nf-l');
-  if (poucoMovimento) linhas.forEach((l) => l.classList.add('on'));
-  else {
-    [saida.querySelectorAll('.nf-arte .nf-l'), saida.querySelectorAll('.nf-info .nf-l')].forEach((grupo) =>
-      grupo.forEach((l, i) => setTimeout(() => l.classList.add('on'), 40 + i * 55)),
-    );
+  saida.innerHTML = `<span class="nf"><span class="nf-arte">${arte.join('')}</span><span class="nf-info">${info.join('')}</span></span>`;
+  if (estatico) {
+    saida.querySelectorAll('.nf-l').forEach((l) => l.classList.add('on'));
+    return;
   }
-  avisar(tx().neofetch.map(([r, v]) => `${r}: ${v.replace('{tempo}', tempoNoAr())}`).join('. '));
+  [saida.querySelectorAll('.nf-arte .nf-l'), saida.querySelectorAll('.nf-info .nf-l')].forEach((grupo) =>
+    grupo.forEach((l, i) =>
+      setTimeout(() => {
+        l.classList.add('on');
+        rolarFim(); // se não couber (telas baixas), rola como um terminal de verdade
+      }, 40 + i * 55),
+    ),
+  );
 }
 
-function ajuda(saida) {
-  const t = tx();
-  const itens = t.ajuda.map(([c, d]) => `<span class="t-ajuda">${botaoCmd(c)}<span>${esc(d)}</span></span>`).join('');
-  saida.innerHTML = `<span class="t-titulo">${t.ajudaTitulo}</span>${itens}<span class="t-dica">${t.teclas}</span>`;
-  avisar(t.ajuda.map(([c, d]) => `${c}: ${d}`).join('. '));
-}
-
-function listar(saida) {
-  const nomes = Object.keys(tx().projetos);
-  saida.innerHTML = `<span class="t-titulo">${tx().lsTitulo}</span><span class="t-ls">${nomes.map((n) => botaoCmd(`cat ${n}`, `${n}/`)).join('')}</span>`;
-  avisar(nomes.join(', '));
-}
-
-function mostrarProjeto(saida, nome) {
-  const p = tx().projetos[nome];
-  if (!p) return naoAchei(saida, `cat ${nome}`);
-  saida.innerHTML = `<span class="t-titulo">${esc(p.titulo)}</span><span class="t-texto">${esc(p.texto)}</span><span class="t-links">${p.links.map(([t, a]) => link(t, a)).join('')}</span>`;
-  avisar(`${p.titulo}. ${p.texto}`);
-}
-
-function irPara(saida, secao) {
-  const t = tx();
-  const alvo = t.secoes[secao] || TERM.en.secoes[secao] || TERM.pt.secoes[secao];
-  if (!alvo) return naoAchei(saida, `cd ${secao}`);
-  saida.innerHTML = `<span class="t-texto">${esc(t.indo.replace('{s}', secao))}</span>`;
-  // Clicar no link do menu reaproveita a rolagem suave e o foco do movimento.js.
-  setTimeout(() => document.querySelector(`.barra nav a[href="${alvo}"]`)?.click(), 300);
-}
-
-function naoAchei(saida, c) {
-  saida.innerHTML = `<span class="t-erro">${tx().naoAchei.replace('{c}', esc(c))}</span>`;
-  avisar(tx().naoAchei.replace('{c}', c).replace(/<\/?b>/g, ''));
-}
-
-// Impressão 3D: a arte KR sobe camada por camada (de baixo para cima, como na impressora), com o bico passando.
-function imprimir(saida) {
+// Impressão 3D: o logo KR sobe camada por camada (de baixo para cima, como na impressora), com o bico passando.
+async function impressao(saida, minha) {
   const t = tx().impressao;
   const altura = ARTE.length;
   const largura = ARTE[0].length;
-  const passo = 4; // o bico anda 4 colunas por quadro
-  saida.innerHTML = `<span class="t-titulo t-3d">${t.titulo}</span><span class="t-impressao"></span><span class="t-progresso"></span><span class="t-final"></span>`;
+  const passo = 4;
+  const porCamada = Math.ceil(largura / passo);
+  const total = altura * porCamada;
+  saida.innerHTML = `<span class="t-titulo t-3d">${esc(t.titulo)}</span><span class="t-impressao"></span><span class="t-progresso"></span><span class="t-final"></span>`;
   const mesa = saida.querySelector('.t-impressao');
   const barra = saida.querySelector('.t-progresso');
-  const final = saida.querySelector('.t-final');
-  const total = altura * Math.ceil(largura / passo);
-  let quadro = 0;
-
-  function desenhar(q) {
-    const camadaAtual = Math.min(altura, Math.floor(q / Math.ceil(largura / passo))); // camadas completas
-    const coluna = (q % Math.ceil(largura / passo)) * passo;
-    const linhas = [];
-    for (let r = 0; r < altura; r++) {
-      const deBaixo = altura - 1 - r; // a camada 0 é a de baixo
-      let texto = '';
-      if (deBaixo < camadaAtual) texto = ARTE[r];
-      else if (deBaixo === camadaAtual && q < total) texto = ARTE[r].slice(0, coluna + passo).padEnd(largura, ' ');
-      else texto = ' '.repeat(largura);
-      linhas.push(texto);
-    }
-    // O bico fica na linha de cima da camada que está sendo impressa.
-    const linhaBico = q < total ? altura - 1 - camadaAtual - 1 : -1;
-    const bico = q < total ? ' '.repeat(Math.min(largura - 1, coluna + passo - 1)) + '▼' : '';
-    const html = linhas.map((l, r) => (r === linhaBico ? `<span class="t-bico">${bico.padEnd(largura, ' ')}</span>` : esc(l)));
-    if (linhaBico < 0 && q < total) html.unshift(`<span class="t-bico">${bico}</span>`);
-    else if (q >= total) html.unshift(' ');
-    mesa.innerHTML = `${html.join('\n')}\n${'▔'.repeat(largura + 2)}`;
+  const desenhar = (q) => {
+    const camada = Math.min(altura, Math.floor(q / porCamada));
+    const coluna = (q % porCamada) * passo;
+    const imprimindo = q < total;
+    const linhas = ARTE.map((linha, r) => {
+      const deBaixo = altura - 1 - r;
+      if (deBaixo < camada) return esc(linha);
+      if (deBaixo === camada && imprimindo) return esc(linha.slice(0, coluna + passo).padEnd(largura, ' '));
+      return ' '.repeat(largura);
+    });
+    // O bico fica na linha logo acima da camada em impressão (uma linha extra no alto para a última camada).
+    const bico = imprimindo ? `<span class="t-bico">${' '.repeat(Math.min(largura - 1, coluna + passo - 1))}▼</span>` : ' ';
+    const linhaBico = altura - 1 - camada - 1;
+    if (imprimindo && linhaBico >= 0) {
+      linhas[linhaBico] = bico;
+      linhas.unshift(' ');
+    } else linhas.unshift(bico);
+    mesa.innerHTML = `${linhas.join('\n')}\n${'▔'.repeat(largura + 2)}`;
     const pct = Math.round((Math.min(q, total) / total) * 100);
     const cheio = Math.round(pct / 5);
-    rolarFim();
-    barra.textContent = `${t.camada} ${Math.min(altura, camadaAtual + (q < total ? 1 : 0))}/${altura}  ${'▓'.repeat(cheio)}${'░'.repeat(20 - cheio)} ${pct}%`;
-  }
-  function terminar() {
-    desenhar(total);
-    final.innerHTML = `<span class="t-ok">${t.pronto}</span>\n<span class="t-texto">${esc(t.texto)}</span>`;
-    avisar(t.status);
-    rolarFim();
-  }
-  if (poucoMovimento) return terminar();
-  const id = setInterval(() => {
-    if (!terminalNaTela) return;
-    desenhar(quadro);
-    quadro += 1;
-    if (quadro > total) {
-      clearInterval(id);
-      animacao = null;
-      terminar();
-    }
-  }, 70);
-  animacao = { parar: () => clearInterval(id) };
+    barra.textContent = `${t.camada} ${Math.min(altura, camada + (imprimindo ? 1 : 0))}/${altura}  ${'▓'.repeat(cheio)}${'░'.repeat(20 - cheio)} ${pct}%`;
+  };
+  await animar(80, minha, (q) => {
+    desenhar(q);
+    return q < total;
+  });
+  if (minha !== rodada) return;
+  saida.querySelector('.t-final').innerHTML = `<span class="t-ok">${esc(t.pronto)}</span>\n<span class="t-texto">${esc(t.texto)}</span>`;
+  rolarFim();
 }
 
-// Rota do Bifrost: um pacote de cada sensor anda pelo fio até o gateway e o Raspberry Pi.
-function rota(saida) {
+// Rota do Bifrost: um pacote de cada protocolo anda pelo fio até o gateway e o Raspberry Pi.
+async function rota(saida, minha) {
   const t = tx().rota;
   const grade = ['ESP-NOW ─┐', 'LoRa ────┼▶[gateway]▶[Raspberry Pi]▶✓', 'MQTT ────┘'];
   const juncao = grade[1].indexOf('┼');
   const cores = ['p-indigo', 'p-ciano', 'p-ambar'];
-  // Caminho de cada pacote: anda na sua linha até a junção; desce/sobe até a linha do meio; segue até o fim.
   const caminhos = grade.map((linha, r) => {
     const pontos = [];
     for (let c = linha.search(/[─┼]/); c <= juncao; c++) pontos.push([r, c]);
@@ -193,193 +172,105 @@ function rota(saida) {
     for (let c = juncao + 1; c < grade[1].length - 1; c++) pontos.push([1, c]);
     return pontos;
   });
-  saida.innerHTML = `<span class="t-titulo">${t.titulo}</span><span class="t-rota"></span><span class="t-final"></span>`;
+  const passos = caminhos.flatMap((cam, p) => cam.map((pt) => [p, ...pt]));
+  saida.innerHTML = `<span class="t-titulo">${esc(t.titulo)}</span><span class="t-rota"></span><span class="t-final"></span>`;
   const quadro = saida.querySelector('.t-rota');
-  const final = saida.querySelector('.t-final');
   const marcar = (r, c) => {
     const linhas = grade.map((l) => [...l].map(esc));
-    if (r !== null) linhas[r][c] = `<span class="t-pacote">●</span>`;
+    if (r !== null) linhas[r][c] = '<span class="t-pacote">●</span>';
     return linhas.map((l) => l.join('')).join('\n');
   };
-  function terminar() {
-    quadro.innerHTML = marcar(null);
-    final.innerHTML = `<span class="t-texto">${esc(t.texto)}</span>\n${botaoCmd('cat bifrost', '→ cat bifrost')}`;
-    avisar(t.status);
-    rolarFim();
-  }
-  if (poucoMovimento) return terminar();
-  let p = 0;
-  let i = 0;
-  const id = setInterval(() => {
-    if (!terminalNaTela) return;
-    const [r, c] = caminhos[p][i];
+  await animar(45, minha, (i) => {
+    if (i >= passos.length) return false;
+    const [p, r, c] = passos[i];
     quadro.innerHTML = marcar(r, c);
     quadro.className = `t-rota ${cores[p]}`;
-    rolarFim();
-    i += 1;
-    if (i >= caminhos[p].length) {
-      i = 0;
-      p += 1;
-      if (p >= caminhos.length) {
-        clearInterval(id);
-        animacao = null;
-        terminar();
-      }
-    }
-  }, 45);
-  animacao = { parar: () => clearInterval(id) };
+    return true;
+  });
+  if (minha !== rodada) return;
+  quadro.innerHTML = marcar(null);
+  saida.querySelector('.t-final').innerHTML = `<span class="t-texto">${esc(t.texto)}</span>`;
 }
 
-// Rosto da Atlas: dois olhos arredondados que piscam e olham para o mouse (sem mouse, olham em volta sozinhos).
-function atlas(saida) {
+// Rosto da Atlas: dois olhos arredondados que piscam e olham para o mouse (sem mouse, olham em volta).
+async function atlas(saida, minha) {
   const t = tx().atlas;
-  const L = 24; // largura interna
-  const A = 6; // altura interna
-  saida.innerHTML = `<span class="t-atlas"></span><span class="t-fala">${esc(t.fala)}</span>\n<span class="t-dica">${esc(t.dica)}</span>`;
+  const L = 24;
+  const A = 6;
+  saida.innerHTML = `<span class="t-titulo">${esc(t.titulo)}</span><span class="t-atlas"></span><span class="t-fala">${esc(t.fala)}</span>`;
   const rosto = saida.querySelector('.t-atlas');
   let dx = 0;
   let dy = 0;
   let piscando = false;
-  function desenhar() {
+  const desenhar = () => {
     const linhas = Array.from({ length: A }, () => Array(L).fill(' '));
-    const olhos = [5, 15];
-    olhos.forEach((x0) => {
+    [5, 15].forEach((x0) => {
       for (let y = 0; y < 4; y++) {
+        if (piscando && y !== 2) continue;
         for (let x = 0; x < 4; x++) {
           const yy = 1 + dy + y;
           const xx = x0 + dx + x;
-          if (piscando && y !== 2) continue;
           if (yy >= 0 && yy < A && xx >= 0 && xx < L) linhas[yy][xx] = piscando ? '▄' : '█';
         }
       }
     });
     rosto.textContent = `╭${'─'.repeat(L)}╮\n${linhas.map((l) => `│${l.join('')}│`).join('\n')}\n╰${'─'.repeat(L)}╯`;
-  }
+  };
   desenhar();
-  rolarFim();
-  avisar(t.status);
-  if (poucoMovimento) return;
   const olhar = (e) => {
     const r = rosto.getBoundingClientRect();
-    const nx = (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2);
-    const ny = (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2);
-    const novoX = Math.max(-3, Math.min(3, Math.round(nx * 4)));
-    const novoY = Math.max(-1, Math.min(1, Math.round(ny * 2)));
-    if (novoX !== dx || novoY !== dy) {
-      dx = novoX;
-      dy = novoY;
+    const nx = Math.max(-3, Math.min(3, Math.round(((e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)) * 4)));
+    const ny = Math.max(-1, Math.min(1, Math.round(((e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)) * 2)));
+    if (nx !== dx || ny !== dy) {
+      dx = nx;
+      dy = ny;
       desenhar();
     }
   };
-  let pisca = setInterval(() => {
-    if (!terminalNaTela) return;
-    piscando = true;
-    desenhar();
-    setTimeout(() => {
-      piscando = false;
-      desenhar();
-    }, 140);
-  }, 3200);
-  let vaguear = null;
   if (temMouse) addEventListener('pointermove', olhar, { passive: true });
-  else {
-    vaguear = setInterval(() => {
-      if (!terminalNaTela) return;
+  pararCena = () => removeEventListener('pointermove', olhar);
+  // ~7 s de rosto: pisca de vez em quando; sem mouse, olha em volta.
+  await animar(140, minha, (i) => {
+    if (i >= 50) return false;
+    piscando = i % 22 === 21;
+    if (!temMouse && i % 9 === 0) {
       dx = Math.round(Math.random() * 6 - 3);
       dy = Math.round(Math.random() * 2 - 1);
-      desenhar();
-    }, 1300);
-  }
-  animacao = {
-    parar: () => {
-      clearInterval(pisca);
-      clearInterval(vaguear);
-      removeEventListener('pointermove', olhar);
-    },
-  };
+    }
+    desenhar();
+    return true;
+  });
+  pararCena?.();
+  pararCena = null;
 }
 
-function executar(linha) {
-  const comando = linha.trim().replace(/\s+/g, ' ');
-  if (!comando) return;
-  animacao?.parar();
-  animacao = null;
-  historico.push(comando);
-  posHistorico = historico.length;
-  const [nome, ...resto] = comando.toLowerCase().split(' ');
-  const arg = resto.join(' ');
-  if (nome === 'clear' || nome === 'limpar') {
-    terminal.innerHTML = '';
-    avisar('');
-    return;
-  }
-  const saida = novoBloco(comando);
-  if (nome === 'help' || nome === 'ajuda') ajuda(saida);
-  else if (nome === 'neofetch') neofetch(saida);
-  else if (nome === 'ls') listar(saida);
-  else if (nome === 'cat' || nome === 'open') mostrarProjeto(saida, arg.replace(/\/$/, ''));
-  else if (['bifrost', 'atlas', 'camara-7', 'acervo'].includes(nome) && !arg) {
-    if (nome === 'atlas') atlas(saida);
-    else mostrarProjeto(saida, nome);
-  } else if (nome === 'bifrost' && arg === 'route') rota(saida);
-  else if (nome === 'print' || nome === 'imprimir') imprimir(saida);
-  else if (nome === 'atlas') atlas(saida);
-  else if (nome === 'cd') irPara(saida, arg);
-  else naoAchei(saida, comando);
-  rolarFim();
-}
-
-// Um botão "digita" o comando no prompt (para ensinar o comando) e depois executa.
-async function digitarEExecutar(comando) {
-  clearTimeout(digitando);
-  // Com "menos movimento", ou com a pessoa escrevendo no campo, executa direto (não mexe no que ela digitou).
-  if (poucoMovimento || document.activeElement === terminalEntrada) {
-    if (poucoMovimento && document.activeElement !== terminalEntrada) terminalEntrada.value = '';
-    executar(comando);
-    return;
-  }
-  for (let i = 1; i <= comando.length; i++) {
-    terminalEntrada.value = comando.slice(0, i);
-    await esperar(22);
-  }
-  await esperar(120);
-  terminalEntrada.value = '';
-  executar(comando);
-}
-
-// ---------- Eventos ----------
-document.getElementById('terminal-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const v = terminalEntrada.value;
-  terminalEntrada.value = '';
-  executar(v);
-});
-terminalEntrada.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-    if (!historico.length) return;
-    e.preventDefault();
-    posHistorico = Math.max(0, Math.min(historico.length, posHistorico + (e.key === 'ArrowUp' ? -1 : 1)));
-    terminalEntrada.value = historico[posHistorico] || '';
-  } else if (e.key === 'Tab' && !e.shiftKey && terminalEntrada.value.trim()) {
-    // Completa só quando há algo para completar; senão o Tab segue para o próximo controle (sem prender o foco).
-    const v = terminalEntrada.value.toLowerCase();
-    const opcoes = COMANDOS.filter((c) => c.startsWith(v) && c !== v);
-    if (opcoes.length) {
-      e.preventDefault();
-      terminalEntrada.value = opcoes[0];
+// ---------- Sequência ----------
+async function sequencia(minha) {
+  const cenas = [
+    ['neofetch', 'neofetch', async (s) => {
+      neofetch(s);
+      await esperar(7000, minha);
+    }],
+    ['impressao', 'print kr.gcode', async (s) => {
+      await impressao(s, minha);
+      await esperar(4500, minha);
+    }],
+    ['rota', 'bifrost route', async (s) => {
+      await rota(s, minha);
+      await esperar(4500, minha);
+    }],
+    ['atlas', 'ssh atlas', (s) => atlas(s, minha)],
+  ];
+  while (minha === rodada) {
+    for (const [cena, cmd, rodar] of cenas) {
+      marcarLateral(cena);
+      const saida = await comando(cmd, minha);
+      if (!saida) return;
+      await rodar(saida);
+      if (minha !== rodada) return;
     }
   }
-});
-document.querySelector('.palco').addEventListener('click', (e) => {
-  const alvo = e.target.closest('[data-cmd]');
-  if (alvo) {
-    e.preventDefault();
-    document.querySelectorAll('.app-item').forEach((b) => b.classList.toggle('ativo', b === alvo));
-    digitarEExecutar(alvo.dataset.cmd);
-  } else if (e.target.closest('.terminal') && temMouse && !getSelection().toString()) {
-    terminalEntrada.focus({ preventScroll: true });
-  }
-});
+}
 
 // O relógio do neofetch atualiza só com o terminal na tela.
 setInterval(() => {
@@ -389,11 +280,17 @@ setInterval(() => {
 
 // Chamado pelo main.js ao trocar de idioma (e aqui, na primeira vez que o terminal aparece).
 function reiniciarTerminal() {
-  animacao?.parar();
-  animacao = null;
-  clearTimeout(digitando);
+  rodada += 1;
+  pararCena?.();
+  pararCena = null;
   terminal.innerHTML = '';
-  if (terminalVisto || poucoMovimento) digitarEExecutar('neofetch');
+  if (poucoMovimento) {
+    marcarLateral('neofetch');
+    terminal.innerHTML = '<span class="t-linha"><span class="t-prompt">$</span> neofetch</span><div class="t-saida-bloco"></div>';
+    neofetch(terminal.lastElementChild, true);
+    return;
+  }
+  if (terminalVisto) sequencia(rodada);
 }
 
 new IntersectionObserver(
@@ -404,5 +301,6 @@ new IntersectionObserver(
       reiniciarTerminal();
     }
   },
-  { threshold: 0.25 },
-).observe(terminal.parentElement);
+  { threshold: 0.2 },
+).observe(caixaTerminal);
+if (poucoMovimento) reiniciarTerminal();

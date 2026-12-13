@@ -541,7 +541,7 @@ img {
 /* Tela cheia: nome e papel em cima, título gigante de ponta a ponta, texto e ações embaixo. */
 .home {
   position: relative;
-  min-height: 100svh;
+  min-height: 86svh; /* a ponta da janela inclinada aparece já na primeira tela (estilo Termius) */
   display: flex;
   background: linear-gradient(180deg, var(--lavagem), var(--fundo) 85%);
   overflow: clip;
@@ -690,14 +690,14 @@ img {
 
 /* Palco: a janela do app ocupa quase a tela toda; no desktop fica presa enquanto se endireita. */
 .palco {
-  display: grid;
-  place-items: center;
-  min-height: 100svh;
-  padding: 88px var(--margem) 32px;
+  padding: 0 var(--margem) 32px;
 }
+/* Janela inclinada (20°, um pouco ampliada) que achata nos primeiros ~800px de rolagem (movimento.js). */
 .cena {
   width: 100%;
-  perspective: 1400px;
+  perspective: 1200px;
+  overflow-x: clip; /* a janela ampliada não cria rolagem horizontal */
+  padding-bottom: 8px;
 }
 .janela {
   border: 1px solid var(--divisoria);
@@ -769,7 +769,7 @@ img {
 .app-corpo {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr); /* a saída do terminal rola por dentro; campo e atalhos ficam sempre à vista */
+  grid-template-rows: minmax(0, 1fr); /* altura fixa: a saída do terminal não estica a janela */
   height: min(68vh, 700px);
   min-height: 420px;
   text-align: left;
@@ -823,22 +823,6 @@ img {
   font-size: 12px;
   font-weight: 700;
 }
-button.app-item,
-a.app-item {
-  width: 100%;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-button.app-item:hover,
-a.app-item:hover {
-  background: rgb(255 255 255 / 0.7);
-}
 .app-3d .ic {
   background: color-mix(in srgb, var(--ambar) 14%, var(--fundo));
   color: #92400e; /* âmbar escuro: 5.9:1 sobre o fundo amarelado */
@@ -847,11 +831,11 @@ a.app-item:hover {
   background: var(--fundo);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 0 0 1px var(--divisoria);
 }
-/* Terminal interativo (scripts/terminal.js): saída que rola por dentro, campo de comando e atalhos embaixo. */
+/* Terminal que roda sozinho (scripts/terminal.js). */
 .terminal-area {
   --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(0, 1fr);
   min-width: 0;
   background: #0b1220;
   color: #e2e8f0;
@@ -861,16 +845,26 @@ a.app-item:hover {
   padding: 24px 32px 8px;
   font: clamp(14px, 0.95vw, 16px) / 1.7 var(--mono);
   white-space: pre-wrap;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #334155 transparent;
+  overflow: hidden; /* só mostra: a saída rola sozinha até o fim (terminal.js) */
 }
-.t-bloco + .t-bloco {
-  margin-top: 1.2em;
+.t-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  background: #22d3ee;
+  animation: piscar 1s steps(1) infinite;
 }
-.t-bloco > div {
+.app-item {
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.t-linha {
+  display: block;
+}
+.t-saida-bloco {
   display: grid;
+  margin-top: 0.4em;
 }
 .t-titulo {
   color: #fff;
@@ -897,17 +891,6 @@ a.app-item:hover {
   max-width: 62ch;
   color: #cbd5e1;
 }
-.t-dica {
-  margin-top: 0.6em;
-  color: #8b98ab;
-}
-.t-dica b,
-.t-erro b {
-  color: #e2e8f0;
-}
-.t-erro {
-  color: #fca5a5;
-}
 .t-rota {
   color: #8b98ab;
 }
@@ -923,121 +906,6 @@ a.app-item:hover {
 }
 .t-fala {
   font-weight: 700;
-}
-.t-ajuda {
-  display: grid;
-  grid-template-columns: 17ch minmax(0, 1fr);
-  column-gap: 1ch;
-  color: #8b98ab;
-}
-.t-ls,
-.t-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4em 1.6em;
-  margin-top: 0.3em;
-}
-.t-cmd,
-.t-link {
-  justify-self: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #60a5fa;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.t-cmd:hover,
-.t-link:hover {
-  color: #bfdbfe;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.terminal-entrada {
-  display: flex;
-  align-items: center;
-  gap: 1ch;
-  margin: 0 20px;
-  padding: 6px 12px;
-  border-radius: 10px;
-  font: clamp(14px, 0.95vw, 16px) / 1.7 var(--mono);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
-}
-.terminal-entrada:focus-within {
-  box-shadow: inset 0 0 0 2px #60a5fa;
-}
-.terminal-entrada input {
-  flex: 1;
-  min-width: 0;
-  padding: 4px 0;
-  border: 0;
-  outline: 0;
-  background: none;
-  color: #fff;
-  font: inherit;
-  caret-color: #22d3ee;
-}
-.terminal-entrada input::placeholder {
-  color: #8b98ab;
-}
-.terminal-atalhos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 20px 18px;
-}
-.atalhos-rotulo {
-  font-size: 13px;
-  color: #8b98ab;
-}
-.atalho {
-  position: relative;
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: 8px;
-  background: rgb(255 255 255 / 0.05);
-  color: #e2e8f0;
-  font: 500 13px var(--mono);
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, color 0.2s;
-}
-.atalho::before {
-  content: '';
-  position: absolute;
-  inset: -5px -2px; /* área de toque de 44px sem aumentar o visual */
-}
-.atalho:hover {
-  background: rgb(255 255 255 / 0.1);
-  border-color: rgb(255 255 255 / 0.3);
-}
-/* Impressão 3D em destaque (âmbar, como o filamento). */
-.atalho-3d {
-  border-color: rgb(245 158 11 / 0.6);
-  background: rgb(245 158 11 / 0.12);
-  color: #fbbf24;
-}
-.atalho-3d:hover {
-  background: rgb(245 158 11 / 0.22);
-  border-color: #f59e0b;
-}
-.atalho:focus-visible,
-.t-cmd:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
 }
 .t-prompt {
   color: #60a5fa;
@@ -1954,8 +1822,7 @@ a.app-item:hover {
     display: none;
   }
   .palco {
-    min-height: 0;
-    padding-block: 24px 0;
+    padding-block: 0;
   }
   .app-corpo {
     grid-template-columns: minmax(0, 1fr);
@@ -2028,28 +1895,17 @@ a.app-item:hover {
   .lead {
     font-size: 18px;
   }
-  /* neofetch no celular: arte em cima, fatos embaixo. */
+  /* neofetch no celular: só os fatos (o logo KR aparece na cena da impressão 3D). */
   .nf {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 1em;
   }
-  .palco .terminal,
-  .terminal-entrada {
-    font-size: 12px;
+  .nf-arte {
+    display: none;
   }
   .palco .terminal {
-    max-height: 60vh;
-    padding: 16px 16px 6px;
-  }
-  .terminal-entrada {
-    margin: 0 12px;
-  }
-  .terminal-atalhos {
-    padding: 10px 12px 14px;
-  }
-  .t-ajuda {
-    grid-template-columns: minmax(0, 1fr);
-    margin-bottom: 0.4em;
+    font-size: 11px;
+    height: 36em; /* altura fixa: a janela não cresce nem encolhe entre as cenas */
+    padding: 14px;
   }
   .nf-campo {
     grid-template-columns: minmax(0, 1fr);

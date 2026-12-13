@@ -79,14 +79,12 @@
         </div>
       </section>
 
-      <!-- Palco: a janela do "app" cresce e se endireita enquanto a página rola (fica presa um instante no desktop).
-           Dentro, um terminal de verdade: botões e comandos digitados mostram os projetos (scripts/terminal.js).
-           Tudo o que ele mostra também está nas seções da página. -->
-      <section class="palco" aria-labelledby="terminal-titulo">
-        <h2 class="sr-only" id="terminal-titulo" data-i18n="terminalTitulo">Interactive terminal</h2>
+      <!-- Palco: a janela do "app" aparece já na primeira tela, inclinada, e achata conforme a página rola (estilo Termius).
+           Dentro, um terminal que roda sozinho, em ciclo (scripts/terminal.js). Decorativo: o mesmo conteúdo está nas seções. -->
+      <div class="palco" aria-hidden="true">
         <div class="cena">
           <div class="janela app">
-            <div class="janela-barra" aria-hidden="true">
+            <div class="janela-barra">
               <span class="pontos"><i></i><i></i><i></i></span>
               <span class="aba ativa">kerlon@portfolio: ~</span>
               <span class="aba">bifrost.kerlonr.com.br</span>
@@ -94,37 +92,21 @@
             <div class="app-corpo">
               <div class="app-lateral">
                 <span class="app-rotulo" data-i18n="appProjetos">Projects</span>
-                <button type="button" class="app-item" data-cmd="cat bifrost"><i class="ic" aria-hidden="true">B</i>Bifrost<small>ESP-NOW · LoRa · MQTT</small></button>
-                <button type="button" class="app-item" data-cmd="atlas"><i class="ic" aria-hidden="true">A</i>Atlas<small>Raspberry Pi · Flutter</small></button>
-                <button type="button" class="app-item" data-cmd="cat camara-7"><i class="ic" aria-hidden="true">C7</i>Câmara 7<small>Godot · Pixel art</small></button>
+                <span class="app-item" data-cena="rota"><i class="ic">B</i>Bifrost<small>ESP-NOW · LoRa · MQTT</small></span>
+                <span class="app-item" data-cena="atlas"><i class="ic">A</i>Atlas<small>Raspberry Pi · Flutter</small></span>
+                <span class="app-item"><i class="ic">C7</i>Câmara 7<small>Godot · Pixel art</small></span>
                 <span class="app-rotulo" data-i18n="appMaker">Maker</span>
-                <button type="button" class="app-item app-3d" data-cmd="print kr.gcode"><i class="ic" aria-hidden="true">3D</i><span data-i18n="app3d">3D printing</span><small>Fusion360 · G-code</small></button>
+                <span class="app-item app-3d" data-cena="impressao"><i class="ic">3D</i><span data-i18n="app3d">3D printing</span><small>Fusion360 · G-code</small></span>
                 <span class="app-rotulo" data-i18n="appLinks">Links</span>
-                <a class="app-item" href="https://acervo.kerlonr.com.br/en/" data-i18n-attr="href:acervoLink"><i class="ic" aria-hidden="true">Ac</i>Acervo<small>acervo.kerlonr.com.br</small></a>
+                <span class="app-item"><i class="ic">Ac</i>Acervo<small>acervo.kerlonr.com.br</small></span>
               </div>
               <div class="terminal-area">
-                <!-- A saída é visual (arte, animações); quem usa leitor de tela recebe o resumo em #terminal-status. -->
-                <pre class="terminal" aria-hidden="true" data-lenis-prevent><code id="terminal"></code></pre>
-                <form class="terminal-entrada" id="terminal-form" autocomplete="off">
-                  <span class="t-prompt" aria-hidden="true">$</span>
-                  <label class="sr-only" for="comando" data-i18n="comandoRotulo">Command</label>
-                  <input id="comando" name="comando" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="go"
-                    placeholder="type a command… (help)" data-i18n-attr="placeholder:comandoDica" />
-                </form>
-                <div class="terminal-atalhos">
-                  <span class="atalhos-rotulo" data-i18n="atalhosRotulo">Try:</span>
-                  <button type="button" class="atalho atalho-3d" data-cmd="print kr.gcode" data-i18n="atalho3d">3D print</button>
-                  <button type="button" class="atalho" data-cmd="bifrost route" data-i18n="atalhoRota">Bifrost route</button>
-                  <button type="button" class="atalho" data-cmd="atlas" data-i18n="atalhoAtlas">Atlas face</button>
-                  <button type="button" class="atalho" data-cmd="neofetch">neofetch</button>
-                  <button type="button" class="atalho" data-cmd="help" data-i18n="atalhoAjuda">help</button>
-                </div>
-                <p class="sr-only" id="terminal-status" aria-live="polite"></p>
+                <pre class="terminal"><code id="terminal"></code></pre>
               </div>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
       <!-- ================= ABOUT ================= -->
       <section id="about" class="secao conteudo">
