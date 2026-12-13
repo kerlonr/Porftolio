@@ -286,7 +286,7 @@ img {
 .vidro-refrata .barra.rolou .linha {
   backdrop-filter: var(--refracao) blur(10px) saturate(170%);
 }
-/* Sobre os projetos escuros: vidro escuro (0.62: texto claro passa de 4.5:1 mesmo sobre imagem clara). */
+/* Sobre os projetos escuros: vidro escuro (0.62). Embaixo da barra só há fundo escuro; sobre branco puro o menu cairia a ~3.4:1. */
 .barra.rolou.sobre-escuro .linha {
   background: rgb(10 14 28 / 0.62);
   box-shadow:
