@@ -28,7 +28,7 @@
     <header class="barra">
       <div class="conteudo linha">
         <a class="marca" href="#home" data-i18n-attr="aria-label:voltarTopo" aria-label="Kerlon Ribeiro, back to top">
-          <img src="assets/svg/profile.webp" alt="" width="28" height="28" />
+          <img src="assets/svg/profile-192.webp" alt="" width="36" height="36" />
           <span>Kerlon Ribeiro</span>
         </a>
         <nav aria-label="Menu">
@@ -48,7 +48,7 @@
         <canvas class="rede" aria-hidden="true"></canvas>
         <div class="conteudo home-conteudo">
           <div class="home-quem">
-            <img class="foto" src="assets/svg/profile.webp" alt="Kerlon Ribeiro" width="72" height="72" />
+            <span class="ponto-vivo" aria-hidden="true"></span>
             <p><strong>Kerlon Ribeiro</strong><span data-i18n="papel">IoT · Automation · 3D</span></p>
           </div>
           <h1 class="home-titulo">
@@ -112,7 +112,7 @@
           problem-solving, I transform ideas into impactful results.
         </p>
 
-        <!-- Mosaico (bento): texto, foto e as três áreas de habilidade. As dicas (data-dica) aparecem ao passar o mouse. -->
+        <!-- Mosaico (bento): texto e as três áreas de habilidade. As dicas (data-dica) aparecem ao passar o mouse. -->
         <div class="bento">
           <div class="bloco conheca">
             <h3 data-i18n="conhecaTitulo">Get to know me!</h3>
@@ -128,10 +128,6 @@
             </p>
             <a class="botao contorno" href="#contact" data-i18n="contato">Contact</a>
           </div>
-          <figure class="bloco retrato">
-            <img src="assets/svg/profile.webp" alt="" width="1563" height="1563" loading="lazy" decoding="async" />
-            <figcaption><strong>Kerlon Ribeiro</strong><span data-i18n="papel">IoT · Automation · 3D</span></figcaption>
-          </figure>
           <h3 class="bento-rotulo" data-i18n="habilidades">My Skills</h3>
           <div class="bloco habilidade">
             <span class="numero" aria-hidden="true">01</span>
@@ -197,7 +193,8 @@
         <div class="vitrine" id="vitrine">
           <div class="vitrine-barra" aria-hidden="true"><i></i></div>
           <ol class="trilho">
-          <li class="projeto" data-i="0">
+          <li class="projeto" data-i="0" data-fundo="#0b1026" data-acento="#8b9dff">
+            <span class="projeto-indice" aria-hidden="true">01</span>
             <div class="projeto-texto">
             <p class="projeto-num" aria-hidden="true">01 / 03</p>
               <p class="etiqueta" data-i18n="bifrostEtiqueta">IoT landing page</p>
@@ -222,7 +219,8 @@
               </figure>
             </div>
           </li>
-          <li class="projeto" data-i="1">
+          <li class="projeto" data-i="1" data-fundo="#03181d" data-acento="#22d3ee">
+            <span class="projeto-indice" aria-hidden="true">02</span>
             <div class="projeto-texto">
             <p class="projeto-num" aria-hidden="true">02 / 03</p>
               <p class="etiqueta" data-i18n="atlasEtiqueta">Robotics, at SETREM</p>
@@ -247,7 +245,8 @@
               </figure>
             </div>
           </li>
-          <li class="projeto" data-i="2">
+          <li class="projeto" data-i="2" data-fundo="#1a0d05" data-acento="#f59e0b">
+            <span class="projeto-indice" aria-hidden="true">03</span>
             <div class="projeto-texto">
             <p class="projeto-num" aria-hidden="true">03 / 03</p>
               <p class="etiqueta" data-i18n="camaraEtiqueta">Game</p>
@@ -271,7 +270,7 @@
               </figure>
             </div>
           </li>
-          <li class="painel-acervo">
+          <li class="painel-acervo" data-fundo="#0a1633" data-acento="#7fb0ff">
             <a class="acervo" href="https://acervo.kerlonr.com.br/en/" data-i18n-attr="href:acervoLink">
             <span>
               <strong data-i18n="acervoTitulo">Want to see everything?</strong>

@@ -105,14 +105,17 @@
 
       // ---------- 2. Barra do topo ----------
       // Some ao descer (mais tela para o conteúdo) e volta ao subir; nunca some com foco dentro dela.
+      // Só volta depois de uma subida de verdade (60px): o encaixe dos projetos recua alguns pixels e não deve fazê-la piscar.
       let ultimoY = scrollY;
+      let subida = 0;
       const aoRolar = () => {
         const y = scrollY;
-        const descendo = y > ultimoY + 2;
-        const subindo = y < ultimoY - 2;
-        if (descendo && y > 240 && !barra.contains(document.activeElement)) barra.classList.add('escondida');
-        else if (subindo || y < 240) barra.classList.remove('escondida');
+        const d = y - ultimoY;
         ultimoY = y;
+        subida = d < 0 ? subida - d : 0;
+        if (y < 240) barra.classList.remove('escondida');
+        else if (d > 2 && !barra.contains(document.activeElement)) barra.classList.add('escondida');
+        else if (subida > 60) barra.classList.remove('escondida');
       };
       addEventListener('scroll', aoRolar, { passive: true });
       limpar.push(() => {
@@ -206,11 +209,6 @@
         // Chegando por baixo (link #contact, página recarregada no meio): os cartões aparecem ao subir também.
         onEnterBack: (lote) => gsap.to(lote, { y: 0, opacity: 1, rotateX: 0, stagger: 0.05, duration: 0.8, ease: 'expo.out', overwrite: true }),
       });
-      gsap.fromTo(
-        '.retrato img',
-        { scale: 1.25, yPercent: -6 },
-        { scale: 1, yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.retrato', start: 'top bottom', end: 'bottom top', scrub: true } },
-      );
       $$('.habilidade .chips li').forEach((li, i) => {
         gsap.from(li, {
           scale: 0.6,
@@ -259,6 +257,43 @@
       const vitrine = $('#vitrine');
       const trilho = $('.trilho', vitrine);
       const paineis = $$('.trilho > li', vitrine);
+      const projetos = paineis.filter((p) => p.classList.contains('projeto'));
+
+      // Clima escuro: a seção escurece e assume a cor do projeto que está na tela (cores no HTML: data-fundo / data-acento).
+      vitrine.classList.add('imersiva');
+      limpar.push(() => vitrine.classList.remove('imersiva'));
+      let corAtual = null;
+      const tingir = (p) => {
+        if (!p || p === corAtual) return;
+        corAtual = p;
+        gsap.to(vitrine, { '--p-fundo': p.dataset.fundo, '--p-acento': p.dataset.acento, duration: 0.9, ease: 'power2.out', overwrite: 'auto' });
+      };
+      tingir(paineis[0]);
+
+      // Entrada estilo Mercedes: a seção nasce como um cartão arredondado no meio e se abre até a tela inteira.
+      gsap.fromTo(
+        vitrine,
+        { clipPath: 'inset(8% 6% 8% 6% round 40px)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 0px)',
+          ease: 'none',
+          scrollTrigger: { trigger: vitrine, start: 'top bottom', end: 'top top', scrub: true },
+        },
+      );
+
+      // Nome de cada projeto: as letras sobem da máscara, uma depois da outra.
+      projetos.forEach((p) => {
+        const h3 = $('h3', p);
+        if (!h3.dataset.dividido) {
+          const nome = h3.textContent;
+          h3.setAttribute('aria-label', nome);
+          h3.innerHTML = [...nome]
+            .map((ch) => (ch === ' ' ? ' ' : `<span class="letra-mascara" aria-hidden="true"><span class="letra">${ch}</span></span>`))
+            .join('');
+          h3.dataset.dividido = '1';
+        }
+      });
+
       if (desktop) {
         vitrine.classList.add('corre'); // CSS do trilho horizontal
         limpar.push(() => vitrine.classList.remove('corre'));
@@ -296,30 +331,58 @@
         });
 
         paineis.forEach((p, i) => {
+          const primeiro = i === 0;
+          // Gatilho "o painel chegou": o primeiro chega com a rolagem normal (antes do trilho andar).
+          const chegou = (inicio) => (primeiro ? { trigger: vitrine, start: 'top 55%' } : { trigger: p, containerAnimation: corrida, start: inicio });
+
+          // A cor muda quando o meio do painel passa pelo meio da tela (nos dois sentidos).
+          ScrollTrigger.create({
+            trigger: p,
+            containerAnimation: corrida,
+            start: 'left 55%',
+            end: 'right 55%',
+            onToggle: (self) => self.isActive && tingir(p),
+          });
+
+          const janela = $('.projeto-imagem .janela', p);
           const img = $('.janela img', p);
-          if (img) {
-            gsap.fromTo(img, { xPercent: -7, scale: 1.16 }, {
-              xPercent: 7,
-              scale: 1.16,
+          if (janela) {
+            // Imagem estilo Mercedes: abre de um recorte arredondado até a moldura inteira, com zoom que assenta.
+            gsap.fromTo(janela, { clipPath: 'inset(16% 20% 16% 20% round 28px)' }, {
+              clipPath: 'inset(0% 0% 0% 0% round 16px)',
+              ease: 'none',
+              scrollTrigger: primeiro
+                ? { trigger: vitrine, start: 'top 85%', end: 'top top', scrub: true }
+                : { trigger: p, containerAnimation: corrida, start: 'left right', end: 'left 25%', scrub: true },
+            });
+            gsap.fromTo(img, { xPercent: -6, scale: 1.35 }, {
+              xPercent: 6,
+              scale: 1.08,
+              ease: 'none',
+              scrollTrigger: primeiro
+                ? { trigger: vitrine, start: 'top bottom', end: () => `+=${innerHeight + distancia() * 0.4}`, scrub: true }
+                : { trigger: p, containerAnimation: corrida, start: 'left right', end: 'right left', scrub: true },
+            });
+          }
+          const indice = $('.projeto-indice', p);
+          if (indice && !primeiro) {
+            gsap.fromTo(indice, { xPercent: 40 }, {
+              xPercent: -30,
               ease: 'none',
               scrollTrigger: { trigger: p, containerAnimation: corrida, start: 'left right', end: 'right left', scrub: true },
             });
           }
-          gsap.from($$('.projeto-texto > *, .acervo > *', p), {
+          const letras = $$('.letra', p);
+          if (letras.length) {
+            gsap.from(letras, { yPercent: 110, rotate: 8, stagger: 0.035, duration: 1.1, ease: 'expo.out', scrollTrigger: chegou('left 65%') });
+          }
+          gsap.from($$('.projeto-texto > :not(h3), .acervo > *', p), {
             y: 50,
             opacity: 0,
             stagger: 0.06,
             duration: 1,
             ease: 'expo.out',
-            // O primeiro já está na tela antes do trilho andar: entra com a rolagem normal.
-            scrollTrigger: i === 0 ? { trigger: vitrine, start: 'top 70%' } : { trigger: p, containerAnimation: corrida, start: 'left 75%' },
-          });
-          if (i === 0) return;
-          gsap.fromTo($('.projeto-imagem, .acervo', p), { rotateY: -14, scale: 0.86 }, {
-            rotateY: 0,
-            scale: 1,
-            ease: 'none',
-            scrollTrigger: { trigger: p, containerAnimation: corrida, start: 'left right', end: 'center center', scrub: true },
+            scrollTrigger: chegou('left 70%'),
           });
         });
 
@@ -337,7 +400,18 @@
         limpar.push(() => vitrine.removeEventListener('focusin', aoFocar));
       } else {
         paineis.forEach((p) => {
-          gsap.from(p, { y: 70, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 88%' } });
+          ScrollTrigger.create({ trigger: p, start: 'top 55%', end: 'bottom 55%', onToggle: (self) => self.isActive && tingir(p) });
+          const janela = $('.projeto-imagem .janela', p);
+          if (janela) {
+            gsap.fromTo(janela, { clipPath: 'inset(10% 12% 10% 12% round 24px)' }, {
+              clipPath: 'inset(0% 0% 0% 0% round 16px)',
+              ease: 'none',
+              scrollTrigger: { trigger: janela, start: 'top bottom', end: 'top 35%', scrub: true },
+            });
+          }
+          const letras = $$('.letra', p);
+          if (letras.length) gsap.from(letras, { yPercent: 110, stagger: 0.03, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 60%' } });
+          gsap.from($$('.projeto-texto > :not(h3), .acervo', p), { y: 50, opacity: 0, stagger: 0.05, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 75%' } });
         });
       }
 
