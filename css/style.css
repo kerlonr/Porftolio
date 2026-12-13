@@ -521,7 +521,7 @@ img {
   height: 32px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--azul) 12%, var(--fundo));
-  color: var(--azul);
+  color: var(--azul-hover); /* 5.5:1 sobre o fundo azulado */
   font-style: normal;
   font-size: 12px;
   font-weight: 700;
