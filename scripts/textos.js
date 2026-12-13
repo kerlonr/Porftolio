@@ -84,6 +84,7 @@ const TEXTOS = {
     mensagemPh: 'Sua mensagem',
     enviar: 'Enviar mensagem',
     verProjetos: 'Ver projetos',
+    stack: 'Tecnologias que uso',
     enviando: 'Enviando…',
     enviado: 'Enviado',
     tentarDeNovo: 'Tentar de novo',

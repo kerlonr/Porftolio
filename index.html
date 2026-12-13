@@ -43,7 +43,7 @@
     <main>
       <!-- ================= HOME ================= -->
       <section id="home" class="home conteudo">
-        <img class="foto" src="assets/svg/profile.webp" alt="Kerlon Ribeiro" width="120" height="120" />
+        <img class="foto" src="assets/svg/profile.webp" alt="Kerlon Ribeiro" width="88" height="88" />
         <h1>
           <span data-i18n="oiEuSou">Hey, I'm</span>
           <!-- Linha própria e altura fixa: a palavra digitada não empurra o resto da página. -->
@@ -56,6 +56,23 @@
         <div class="acoes">
           <a class="botao grande" href="#projects" data-i18n="menuProjetos">Projects</a>
           <a class="botao grande contorno" href="assets/files/Curriculum.pdf" download="Kerlon-Ribeiro.pdf" data-i18n="curriculo">Curriculum</a>
+        </div>
+        <ul class="chips pilulas" aria-label="Stack" data-i18n-attr="aria-label:stack">
+          <li>Python</li>
+          <li>C++</li>
+          <li>ESP32</li>
+          <li>MQTT</li>
+          <li>Flutter</li>
+          <li>Godot</li>
+        </ul>
+        <div class="cena">
+          <figure class="janela">
+            <div class="janela-barra">
+              <span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="janela-titulo">bifrost.kerlonr.com.br</span>
+            </div>
+            <img src="assets/img/bifrost.webp" width="1280" height="800" alt="" decoding="async" />
+          </figure>
         </div>
       </section>
 
@@ -89,7 +106,7 @@
             <h3 data-i18n="habilidades">My Skills</h3>
             <!-- Cada categoria tem uma cor; a dica (data-dica) aparece ao passar o mouse ou focar.
                  --i escalona a entrada das etiquetas, uma depois da outra. -->
-            <div class="categoria" style="--c: #0b6aa8">
+            <div class="categoria">
               <h4>Frontend</h4>
               <ul class="chips">
                 <li style="--i: 0" data-i18n-attr="data-dica:dicaHtml" data-dica="Semantic and accessible structuring of web pages applied in real projects.">HTML</li>
@@ -98,7 +115,7 @@
                 <li style="--i: 3" data-i18n-attr="data-dica:dicaFigma" data-dica="UI/UX prototyping focused on usability and clear visual communication.">Figma</li>
               </ul>
             </div>
-            <div class="categoria" style="--c: #8a2be2">
+            <div class="categoria">
               <h4 data-i18n="catProgramacao">Programming &amp; Systems</h4>
               <ul class="chips">
                 <li style="--i: 4" data-i18n-attr="data-dica:dicaCpp" data-dica="Performance-oriented programming applied to embedded and automation systems.">C++</li>
@@ -107,7 +124,7 @@
                 <li style="--i: 7" data-i18n-attr="data-dica:dicaRasp" data-dica="Embedded computing applied to system automation and service integration.">Raspberry Pi</li>
               </ul>
             </div>
-            <div class="categoria" style="--c: #c2185b">
+            <div class="categoria">
               <h4 data-i18n="catHardware">Hardware &amp; Making</h4>
               <ul class="chips">
                 <li style="--i: 8" data-i18n-attr="data-dica:dica3d" data-dica="Design and production of functional parts for real automation and IoT solutions." data-i18n="imp3d">3D Printing</li>
@@ -128,7 +145,7 @@
         </header>
 
         <!-- Bifrost: degradê azul → roxo da própria landing page (#3498db → #9b59b6). Prévia ao vivo do site. -->
-        <article class="projeto revelar" style="--c: #1f6fa8; --c2: #8e44ad">
+        <article class="projeto revelar">
           <div class="tela">
             <iframe data-src="https://bifrost.kerlonr.com.br" title="Bifrost preview" tabindex="-1" scrolling="no"></iframe>
           </div>
@@ -151,7 +168,7 @@
         </article>
 
         <!-- Atlas: azul-claro, a mesma cor dele no Acervo. -->
-        <article class="projeto revelar" style="--c: #0b6aa8; --c2: #0a60d0">
+        <article class="projeto revelar">
           <div class="tela">
             <div class="ilustracao" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="40" width="72" height="48" rx="10"/><rect x="38" y="50" width="44" height="24" rx="5"/><circle cx="52" cy="62" r="3"/><circle cx="68" cy="62" r="3"/><circle cx="38" cy="96" r="10"/><circle cx="82" cy="96" r="10"/><path d="M60 40V24M52 16a12 12 0 0 1 16 0M47 11a19 19 0 0 1 26 0"/></svg></div>
           </div>
@@ -174,7 +191,7 @@
         </article>
 
         <!-- Câmara 7: vermelho e laranja de radiação, a cor dele no Acervo. -->
-        <article class="projeto revelar" style="--c: #c62828; --c2: #b45309">
+        <article class="projeto revelar">
           <div class="tela">
             <div class="ilustracao" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 104V58a42 42 0 0 1 84 0v46"/><path d="M32 104V60a28 28 0 0 1 56 0v44"/><path d="M8 104h104M40 92h40M44 104l4-12M76 104l-4-12"/><circle cx="60" cy="66" r="4"/><path d="M60 56a10 10 0 0 0-8.7 5M68.7 61A10 10 0 0 0 60 56M51.3 71a10 10 0 0 0 17.4 0"/></svg></div>
           </div>

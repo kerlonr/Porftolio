@@ -38,14 +38,14 @@
   --secundario: #6b6b72;
   --divisoria: #d2d2d7;
   --borda-forte: #86868b; /* contorno de botão e campo (3:1 contra o fundo) */
-  --roxo: #8a2be2; /* cor principal do site; 6:1 sobre branco, texto branco por cima passa */
-  --roxo-hover: #7522c4;
-  --roxo-2: #5b3df0; /* segunda cor dos degradês */
-  --rosa: #e0338a; /* ponta do degradê do título (texto grande) */
+  --azul: #2563eb; /* destaque único do site; 5.2:1 sobre branco, texto branco por cima passa */
+  --azul-hover: #1d4ed8;
+  --azul-2: #0891b2; /* ciano: ponta dos degradês (só texto grande ou decoração) */
+  --lavagem: #eef4ff; /* tom bem leve de azul no topo da página, sem brilho */
   --erro: #b3261e; /* erro de formulário; 6.5:1 sobre branco */
   --sobre-cor: #fff; /* texto sobre botão colorido */
-  --c: var(--roxo); /* cor do bloco atual; projetos e categorias trocam */
-  --c2: var(--roxo-2);
+  --c: var(--azul); /* cor de destaque (uma só no site) */
+  --c2: var(--azul-2);
   --suave: cubic-bezier(0.28, 0.11, 0.32, 1); /* curva de movimento do site (suave no fim, como a Apple) */
   --raio-botao: 8px; /* botões e campos: cantos leves, não pílula */
   --sombra: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -12px rgb(0 0 0 / 0.18);
@@ -66,7 +66,7 @@ html {
 }
 
 body {
-  background: var(--fundo);
+  background: var(--fundo) linear-gradient(180deg, var(--lavagem), var(--fundo) 640px) top / 100% 640px no-repeat;
   color: var(--texto);
   font-family: 'Instrument Sans', -apple-system, 'Segoe UI', sans-serif;
   line-height: 1.5;
@@ -244,7 +244,7 @@ img {
   bottom: -4px;
   height: 2px;
   border-radius: 2px;
-  background: var(--roxo);
+  background: var(--azul);
   transform: scaleX(0);
   transition: transform 0.25s;
 }
@@ -269,7 +269,7 @@ img {
 }
 .idioma:hover {
   color: var(--texto);
-  border-color: var(--roxo);
+  border-color: var(--azul);
 }
 
 /* Alvos de toque de 44px sem mudar o visual: links de texto ganham altura; botões pequenos, uma área invisível. */
@@ -305,7 +305,7 @@ img {
   inset: 0 0 auto;
   height: 3px;
   z-index: 30;
-  background: linear-gradient(90deg, var(--roxo-2), var(--roxo), var(--rosa));
+  background: linear-gradient(90deg, var(--azul-2), var(--azul), var(--azul-2));
   transform-origin: 0 50%;
   transform: scaleX(0);
   animation: progresso linear both;
@@ -320,35 +320,23 @@ img {
 /* ========== 4. Home ========== */
 
 .home {
-  /* Desktop: texto à esquerda, foto grande à direita, ocupando a primeira tela inteira. */
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  grid-template-rows: auto auto auto;
-  align-content: center;
-  column-gap: clamp(32px, 5vw, 80px);
-  min-height: min(780px, calc(100vh - 56px));
-  padding-block: 56px 72px;
-}
-.home > :not(.foto) {
-  grid-column: 1;
+  /* Estilo Termius: título gigante e leve, uma ação, pílulas e uma "janela" do trabalho que se achata ao rolar. */
+  text-align: center;
+  padding-top: clamp(40px, 8vw, 112px);
 }
 .foto {
-  grid-column: 2;
-  grid-row: 1 / 4;
-  align-self: center;
-  justify-self: end;
-  width: min(100%, 400px);
-  height: auto;
-  aspect-ratio: 1;
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 28px;
   border-radius: 50%;
   object-fit: cover;
   animation: surgir 0.9s var(--suave) both;
 }
 .home h1 {
-  font-size: clamp(40px, 5.6vw, 84px);
-  font-weight: 700;
+  font-size: clamp(40px, 7.4vw, 104px);
+  font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 1.05;
+  line-height: 1.04;
   animation: surgir 0.9s 0.1s var(--suave) both;
 }
 .linha-digitada {
@@ -357,7 +345,7 @@ img {
   white-space: nowrap;
 }
 .digitando {
-  background: linear-gradient(90deg, var(--roxo), var(--rosa));
+  background: linear-gradient(90deg, var(--azul), var(--azul-2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -372,19 +360,84 @@ img {
   animation: piscar 1s steps(1) infinite;
 }
 .lead {
-  max-width: 30em;
-  margin: 24px 0 0;
-  font-size: clamp(18px, 1.7vw, 22px);
-  line-height: 1.42;
+  max-width: 32em;
+  margin: 24px auto 0;
+  font-size: clamp(18px, 1.9vw, 24px);
+  line-height: 1.45;
   color: var(--secundario);
   animation: surgir 0.9s 0.25s var(--suave) both;
 }
 .home .acoes {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 36px;
   animation: surgir 0.9s 0.35s var(--suave) both;
+}
+.pilulas {
+  justify-content: center;
+  margin-top: 28px;
+  animation: surgir 0.9s 0.45s var(--suave) both;
+}
+/* Janela do trabalho: começa inclinada e achata conforme a página rola (como o mockup do Termius). */
+.cena {
+  margin-top: clamp(40px, 6vw, 80px);
+  perspective: 1200px;
+  overflow-x: clip; /* a janela inclinada e ampliada não cria rolagem horizontal */
+  padding-bottom: 8px; /* folga para a sombra não ser cortada */
+}
+.janela {
+  max-width: 1100px;
+  margin-inline: auto;
+  border: 1px solid var(--divisoria);
+  border-radius: 16px;
+  background: var(--fundo);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  transform-origin: 50% 0;
+}
+.janela-barra {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 44px;
+  padding-inline: 16px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--divisoria);
+}
+.pontos {
+  display: flex;
+  gap: 7px;
+}
+.pontos i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--divisoria);
+}
+.janela-titulo {
+  font-size: 13px;
+  color: var(--secundario);
+}
+.janela img {
+  width: 100%;
+  height: auto;
+}
+@supports (animation-timeline: scroll()) {
+  .janela {
+    animation: janela-achata linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 800px;
+  }
+}
+@keyframes janela-achata {
+  from {
+    transform: rotateX(20deg) scale(1.06);
+  }
+  to {
+    transform: none;
+  }
 }
 
 /* ========== 5. Seções ========== */
@@ -605,7 +658,7 @@ img {
   transition: box-shadow 0.3s;
 }
 .acervo:hover {
-  box-shadow: inset 0 0 0 1px var(--roxo);
+  box-shadow: inset 0 0 0 1px var(--azul);
 }
 .acervo:hover .botao {
   filter: brightness(0.9);
@@ -669,9 +722,9 @@ img {
 }
 .contato input:focus,
 .contato textarea:focus {
-  outline: 2px solid var(--roxo);
+  outline: 2px solid var(--azul);
   outline-offset: 1px;
-  border-color: var(--roxo);
+  border-color: var(--azul);
 }
 /* Erro ao lado do campo, com texto (nunca só cor). O que foi digitado fica. */
 .erro {
@@ -859,11 +912,6 @@ img {
   mantém só a entrada normal (IntersectionObserver em scripts/main.js).
 */
 @supports (animation-timeline: view()) {
-  .home {
-    animation: home-sai linear both;
-    animation-timeline: view();
-    animation-range: exit 15% exit 85%;
-  }
   .titulo-secao h2 {
     animation: titulo-entra linear both;
     animation-timeline: view();
@@ -873,12 +921,6 @@ img {
     animation: tela-entra linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 40%;
-  }
-}
-@keyframes home-sai {
-  to {
-    opacity: 0.15;
-    transform: translateY(-48px) scale(0.96);
   }
 }
 @keyframes titulo-entra {
@@ -917,23 +959,7 @@ img {
 }
 
 @media (max-width: 1000px) {
-  /* Tablet e celular: hero centralizado em coluna única, contato empilhado. */
-  .home {
-    display: block;
-    min-height: 0;
-    text-align: center;
-    padding-block: clamp(40px, 11vw, 96px) clamp(40px, 8vw, 80px);
-  }
-  .foto {
-    width: 120px;
-    margin: 0 auto 28px;
-  }
-  .lead {
-    margin-inline: auto;
-  }
-  .home .acoes {
-    justify-content: center;
-  }
+  /* Tablet e celular: título menor; contato empilhado. */
   .home h1 {
     font-size: clamp(36px, 8.6vw, 72px);
   }
