@@ -18,7 +18,6 @@ const TEXTOS = {
     voltarTopo: 'Kerlon Ribeiro, voltar ao topo',
     trocarIdioma: 'EN: view in English',
     oiEuSou: 'Oi, eu sou',
-    lead: 'Entusiasta de IoT e auxiliar de desenvolvimento na Tecnicon, apaixonado por soluções inovadoras e por integrar impressão 3D para levar as ideias mais longe.',
 
     sobreTitulo: 'Sobre mim',
     sobreSub: 'Entusiasta de IoT e automação, criando soluções tecnológicas inovadoras e sustentáveis. Com experiência em impressão 3D e resolução de problemas, transformo ideias em resultados.',
@@ -34,7 +33,7 @@ const TEXTOS = {
     trajData1: 'jan 2023 – ago 2025',
     trajCargo1: 'Estágio em Desenvolvimento e Automação',
     trajFormacao: 'Formação',
-    trajCurso: 'Engenharia da Computação',
+    trajCurso: 'Engenharia de Computação',
     trajCursoInfo: 'SETREM · 2025 – em andamento',
     trajIngles: 'Inglês avançado',
     trajPremios: 'Prêmios',
