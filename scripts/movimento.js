@@ -293,10 +293,12 @@
         }
       });
 
+      let extraPreso = () => 0; // quanto a seção fica presa (só no desktop)
       if (desktop) {
         vitrine.classList.add('corre'); // CSS do trilho horizontal
         limpar.push(() => vitrine.classList.remove('corre'));
         const distancia = () => trilho.scrollWidth - document.documentElement.clientWidth;
+        extraPreso = distancia;
         // Fração da corrida em que cada painel fica alinhado à margem esquerda.
         const posicoes = () => {
           const margem = parseFloat(getComputedStyle(trilho).paddingLeft);
@@ -405,6 +407,18 @@
           gsap.from($$('.projeto-texto > :not(h3), .acervo', p), { y: 50, opacity: 0, stagger: 0.05, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 75%' } });
         });
       }
+
+      // A barra do topo vira vidro escuro enquanto passa por cima da seção escura. No desktop a seção fica presa:
+      // o trecho dura a altura da seção mais a corrida horizontal (o .pin-spacer não serve: o GSAP o zera durante o refresh).
+      const alturaEscura = () => vitrine.offsetHeight + extraPreso();
+      ScrollTrigger.create({
+        trigger: vitrine,
+        start: 'top 80px',
+        end: () => `+=${alturaEscura()}`,
+        invalidateOnRefresh: true,
+        toggleClass: { targets: '.barra', className: 'sobre-escuro' },
+      });
+      limpar.push(() => $('.barra').classList.remove('sobre-escuro'));
 
       // ---------- 8. Contato e rodapé ----------
       // A faixa azul do contato abre das bordas até ocupar a largura toda.
