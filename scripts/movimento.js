@@ -215,7 +215,7 @@
         // Chegando por baixo (link #contact, página recarregada no meio): os cartões aparecem ao subir também.
         onEnterBack: (lote) => gsap.to(lote, { y: 0, opacity: 1, rotateX: 0, stagger: 0.05, duration: 0.8, ease: 'expo.out', overwrite: true }),
       });
-      $$('.habilidade .chips li').forEach((li, i) => {
+      $$('.habilidade .skills li').forEach((li, i) => {
         gsap.from(li, {
           scale: 0.6,
           opacity: 0,
@@ -464,7 +464,7 @@
           irX(e.clientX);
           irY(e.clientY);
           bola.classList.add('visivel');
-          bola.classList.toggle('sobre-link', !!e.target.closest('a, button, .chips li, input, textarea, label'));
+          bola.classList.toggle('sobre-link', !!e.target.closest('a, button, input, textarea, label'));
         };
         const sair = () => bola.classList.remove('visivel');
         addEventListener('pointermove', mover, { passive: true });

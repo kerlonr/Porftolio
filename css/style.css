@@ -546,8 +546,41 @@ img {
   background: linear-gradient(180deg, var(--lavagem), var(--fundo) 85%);
   overflow: clip;
 }
+/* Fundo vivo e sutil (como o do Termius): grade fina que desliza devagar e um brilho azul que flutua.
+   Só gradientes e transform (sem filtro de desfoque): leve para a placa de vídeo. Parado com "menos movimento". */
+.home::before,
+.home::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.home::before {
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(37 99 235 / 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(37 99 235 / 0.09) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(70% 80% at 70% 30%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(70% 80% at 70% 30%, #000 10%, transparent 75%);
+  animation: fundo-grade 9s linear infinite;
+}
+.home::after {
+  inset: -20% -10% 10% 20%;
+  background:
+    radial-gradient(40% 45% at 65% 35%, rgb(37 99 235 / 0.16), transparent 70%),
+    radial-gradient(30% 35% at 85% 60%, rgb(34 211 238 / 0.12), transparent 70%);
+  animation: fundo-brilho 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home::before,
+  .home::after {
+    animation: none;
+  }
+}
 .home-conteudo {
   position: relative;
+  z-index: 1;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -622,41 +655,6 @@ img {
   flex-wrap: wrap;
   gap: 12px;
 }
-/* Selo giratório à direita do título (decorativo). */
-.selo {
-  position: absolute;
-  right: var(--margem);
-  top: 104px; /* na altura do nome, acima do título: não encosta na palavra digitada mais longa (medido de 1001 a 2560px) */
-  width: clamp(120px, 8.5vw, 180px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-}
-.selo svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  animation: girar 40s linear infinite;
-  overflow: visible;
-}
-.selo text {
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  fill: var(--secundario);
-}
-.selo-centro {
-  display: grid;
-  place-items: center;
-  width: 44%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid var(--divisoria);
-  color: var(--texto);
-  font-size: clamp(20px, 1.5vw, 30px);
-}
-
 /* Convite para rolar: um traço que desce sem parar. */
 .rolar {
   justify-self: end;
@@ -1022,6 +1020,11 @@ img {
   display: inline-block; /* opacidade por palavra sem quebrar a linha no meio */
 }
 
+/* A faixa de tecnologias inclina com a rolagem rápida: corta o que passar da largura (clip não atrapalha seções presas). */
+main {
+  overflow-x: clip;
+}
+
 /* Mosaico (bento): 12 colunas no desktop. */
 .bento {
   display: grid;
@@ -1131,15 +1134,7 @@ img {
   letter-spacing: 0.08em;
   color: var(--cor);
 }
-.habilidade:nth-child(3) {
-  --cor: var(--indigo);
-}
-.habilidade:nth-child(4) {
-  --cor: var(--ciano);
-}
-.habilidade:nth-child(5) {
-  --cor: var(--ambar);
-}
+/* A cor de cada área vem do HTML (style="--cor: …"): não depende da posição no mosaico. */
 .habilidade:hover {
   border-color: color-mix(in srgb, var(--cor) 45%, var(--divisoria));
   box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--cor) 45%, transparent);
@@ -1162,6 +1157,149 @@ img {
 }
 .habilidade .chips {
   margin-top: auto;
+}
+/* Habilidades: etiquetas grandes que respondem ao mouse/Tab/toque; a descrição aparece no painel do cartão. */
+.skills li {
+  padding: 0;
+  background: none;
+}
+.skill {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 980px;
+  background: var(--superficie-2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor) 30%, transparent);
+  font-family: inherit;
+  font-size: clamp(15px, 1vw, 17px);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--texto-2);
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s, transform 0.25s var(--suave);
+}
+.skill:hover {
+  color: var(--texto);
+  box-shadow: inset 0 0 0 1px var(--cor);
+  transform: translateY(-2px);
+}
+.skill[aria-pressed='true'] {
+  background: var(--cor);
+  color: #fff;
+  box-shadow: 0 10px 24px -10px var(--cor);
+}
+.skill-dica {
+  min-height: 4.8em; /* reserva o espaço: trocar a descrição não mexe no cartão */
+  padding-top: 16px;
+  border-top: 1px solid var(--divisoria);
+  font-size: clamp(15px, 1vw, 17px);
+  line-height: 1.6;
+  color: var(--texto-2);
+}
+
+/* Trajetória: empresa atual em destaque, formação e prêmios ao lado. */
+.trajetoria {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+  gap: clamp(28px, 4vw, 80px);
+}
+.traj-rotulo {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--azul);
+}
+.trajetoria h3 {
+  font-size: clamp(28px, 2.6vw, 48px);
+}
+.traj-tempo {
+  margin-top: 12px;
+  font-size: clamp(17px, 1.2vw, 21px);
+  color: var(--texto-2);
+}
+.traj-tempo strong {
+  color: var(--azul);
+  font-weight: 600;
+}
+.traj-linha {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 0 0 0 20px;
+  list-style: none;
+  border-left: 2px solid var(--divisoria);
+}
+.traj-linha li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+.traj-linha li::before {
+  content: '';
+  position: absolute;
+  left: -27px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fundo);
+  border: 2px solid var(--divisoria);
+}
+.traj-linha li:first-child::before {
+  background: var(--azul);
+  border-color: var(--azul);
+}
+.traj-data {
+  font-size: 14px;
+  color: var(--secundario);
+}
+.traj-linha strong,
+.traj-lista strong {
+  font-weight: 600;
+  color: var(--texto);
+}
+.traj-lista {
+  display: grid;
+  gap: 18px;
+  padding: 0;
+  list-style: none;
+}
+.traj-lista li {
+  display: grid;
+  gap: 2px;
+}
+.traj-lista span {
+  font-size: 15px;
+  color: var(--secundario);
+}
+.traj-premios li {
+  grid-template-columns: 2.6em minmax(0, 1fr);
+  column-gap: 10px;
+}
+.traj-premios b {
+  grid-row: span 2;
+  align-self: center;
+  font-size: clamp(22px, 1.6vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--azul);
+}
+@media (max-width: 1000px) {
+  .trajetoria {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .traj-empresa {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .trajetoria {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ========== 6. Faixa de tecnologias ========== */
@@ -1773,9 +1911,20 @@ img {
     transform: translateX(-100%);
   }
 }
-@keyframes girar {
+@keyframes fundo-grade {
   to {
-    transform: rotate(360deg);
+    background-position: 64px 64px;
+  }
+}
+@keyframes fundo-brilho {
+  0% {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, 3%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-2%, 6%, 0) scale(0.96);
   }
 }
 @keyframes descer {
@@ -1817,8 +1966,7 @@ img {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
-  .rolar,
-  .selo {
+  .rolar {
     display: none;
   }
   .palco {

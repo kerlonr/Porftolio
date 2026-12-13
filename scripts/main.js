@@ -31,6 +31,48 @@ document.querySelectorAll('[data-i18n-attr]').forEach((el) => {
 
 let idioma = idiomaInicial();
 
+// ---------- Sobre: tempo de casa e painel das habilidades ----------
+// Tempo de empresa calculado a partir da data de entrada (data-desde), para nunca ficar desatualizado.
+function tempoDeCasa(desde) {
+  const [a, m, d] = desde.split('-').map(Number);
+  const hoje = new Date();
+  let meses = (hoje.getFullYear() - a) * 12 + (hoje.getMonth() + 1 - m);
+  if (hoje.getDate() < d) meses -= 1;
+  const anos = Math.floor(meses / 12);
+  const resto = meses % 12;
+  const pt = idioma === 'pt';
+  const parte = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const txtAnos = parte(anos, pt ? 'ano' : 'year', pt ? 'anos' : 'years');
+  const txtMeses = parte(resto, pt ? 'mês' : 'month', pt ? 'meses' : 'months');
+  if (!resto) return txtAnos;
+  if (!anos) return txtMeses;
+  return `${txtAnos} ${pt ? 'e' : 'and'} ${txtMeses}`;
+}
+// Cada cartão de habilidade tem um painel: mostra a descrição da habilidade em foco (mouse, Tab ou toque).
+// Fica dentro do cartão: não cobre título nem outras etiquetas, e funciona no celular.
+function escolherHabilidade(botao) {
+  const cartao = botao.closest('.habilidade');
+  cartao.querySelectorAll('.skill').forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+  const painel = cartao.querySelector('.skill-dica');
+  painel.textContent = botao.dataset.dica;
+}
+function atualizarSobre() {
+  const casa = document.getElementById('tempo-casa');
+  if (casa) casa.textContent = tempoDeCasa(casa.dataset.desde);
+  document.querySelectorAll('.habilidade').forEach((cartao) => {
+    const ativo = cartao.querySelector('.skill[aria-pressed="true"]') || cartao.querySelector('.skill');
+    if (ativo) escolherHabilidade(ativo);
+  });
+}
+document.querySelectorAll('.skill').forEach((botao) => {
+  botao.addEventListener('click', () => escolherHabilidade(botao));
+  botao.addEventListener('focus', () => escolherHabilidade(botao));
+  botao.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') escolherHabilidade(botao);
+  });
+});
+atualizarSobre();
+
 function aplicarIdioma(novo) {
   idioma = novo;
   const t = TEXTOS[novo];
@@ -51,6 +93,7 @@ function aplicarIdioma(novo) {
   document.getElementById('trocar-idioma').textContent = novo === 'pt' ? 'EN' : 'PT';
   reiniciarDigitacao();
   if (typeof reiniciarTerminal === 'function') reiniciarTerminal(); // scripts/terminal.js
+  atualizarSobre();
   // Avisa o movimento.js: textos trocados precisam ser divididos em palavras de novo.
   document.dispatchEvent(new CustomEvent('idioma-trocado'));
 }

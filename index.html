@@ -57,18 +57,10 @@
             <!-- Linha própria e altura fixa: a palavra digitada não empurra o resto da página. -->
             <span class="mascara"><span class="linha-h1 linha-digitada"><span class="digitando" id="digitando">Kerlon</span><span class="cursor" aria-hidden="true"></span></span></span>
           </h1>
-          <!-- Selo que gira (decorativo): tecnologias em volta de uma seta. Só no desktop. -->
-          <div class="selo" aria-hidden="true">
-            <svg viewBox="0 0 200 200">
-              <defs><path id="selo-circulo" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" /></defs>
-              <text><textPath href="#selo-circulo" textLength="500">ESP32 · RASPBERRY PI · MQTT · LORA · ESP-NOW · GODOT · </textPath></text>
-            </svg>
-            <span class="selo-centro">↓</span>
-          </div>
           <div class="home-base">
             <p class="lead" data-i18n="lead">
-              An IoT enthusiast and automation trainee with a passion for innovative solutions, seamlessly integrating 3D
-              printing technology to drive cutting-edge advancements.
+              An IoT enthusiast and junior development assistant at Tecnicon, with a passion for innovative solutions,
+              integrating 3D printing to take ideas further.
             </p>
             <div class="acoes">
               <a class="botao grande ima" href="#projects" data-i18n="menuProjetos">Projects</a>
@@ -117,14 +109,14 @@
           problem-solving, I transform ideas into impactful results.
         </p>
 
-        <!-- Mosaico (bento): texto e as três áreas de habilidade. As dicas (data-dica) aparecem ao passar o mouse. -->
+        <!-- Mosaico (bento): texto, trajetória e as três áreas de habilidade. A descrição de cada habilidade (data-dica) aparece no painel do cartão ao passar o mouse, focar ou tocar (main.js). -->
         <div class="bento">
           <div class="bloco conheca">
             <h3 data-i18n="conhecaTitulo">Get to know me!</h3>
             <p data-i18n-html="conheca1">
               Hey! I'm <strong>Kerlon</strong>, an <strong>IoT enthusiast</strong> and
-              <strong>automation trainee</strong> at <strong>TECNICON's Aquário</strong> sector. I've worked on innovative
-              projects like <strong>building automation</strong>, <strong>CleanFlow</strong>, and
+              <strong>junior development assistant</strong> at <strong>Tecnicon Sistemas Gerenciais</strong>, where I started as an
+              automation intern in the Aquário sector. I've worked on innovative projects like <strong>building automation</strong>, <strong>CleanFlow</strong>, and
               <strong>automated filament dryers</strong>, combining IoT and 3D printing.
             </p>
             <p data-i18n-html="conheca2">
@@ -133,35 +125,71 @@
             </p>
             <a class="botao contorno" href="#contact" data-i18n="contato">Contact</a>
           </div>
+          <!-- Trajetória: fatos do currículo (assets/files/Curriculum.pdf). O tempo de casa é calculado (main.js). -->
+          <div class="bloco trajetoria">
+            <div class="traj-empresa">
+              <span class="traj-rotulo" data-i18n="trajAgora">Currently</span>
+              <h3>Tecnicon Sistemas Gerenciais</h3>
+              <p class="traj-tempo"><strong id="tempo-casa" data-desde="2023-01-18">since Jan 2023</strong> <span data-i18n="trajDeCasa">at the company</span></p>
+              <ol class="traj-linha">
+                <li>
+                  <span class="traj-data" data-i18n="trajData2">Aug 2025 – now</span>
+                  <strong data-i18n="trajCargo2">Junior Development Assistant I</strong>
+                </li>
+                <li>
+                  <span class="traj-data" data-i18n="trajData1">Jan 2023 – Aug 2025</span>
+                  <strong data-i18n="trajCargo1">Development and Automation Intern</strong>
+                </li>
+              </ol>
+            </div>
+            <div class="traj-coluna">
+              <span class="traj-rotulo" data-i18n="trajFormacao">Education</span>
+              <ul class="traj-lista">
+                <li><strong data-i18n="trajCurso">Computer Engineering (BSc)</strong><span data-i18n="trajCursoInfo">SETREM · 2025 – in progress</span></li>
+                <li><strong data-i18n="trajIngles">Advanced English</strong><span>Wizard by Pearson · 2016 – 2023</span></li>
+              </ul>
+            </div>
+            <div class="traj-coluna">
+              <span class="traj-rotulo" data-i18n="trajPremios">Awards</span>
+              <ul class="traj-lista traj-premios">
+                <li><b>1º</b><strong data-i18n="trajStem">STEM Project</strong><span>2022</span></li>
+                <li><b>1º</b><strong>SIEF Teen</strong><span>2023</span></li>
+                <li><b>3º</b><strong>Startup Weekend</strong><span>2024</span></li>
+              </ul>
+            </div>
+          </div>
           <h3 class="bento-rotulo" data-i18n="habilidades">My Skills</h3>
-          <div class="bloco habilidade">
+          <div class="bloco habilidade" style="--cor: var(--indigo)">
             <span class="numero" aria-hidden="true">01</span>
               <h3>Frontend</h3>
-              <ul class="chips">
-                <li style="--i: 0" data-i18n-attr="data-dica:dicaHtml" data-dica="Semantic and accessible structuring of web pages applied in real projects.">HTML</li>
-                <li style="--i: 1" data-i18n-attr="data-dica:dicaCss" data-dica="Responsive layouts, animations, and modern UI styling used in production interfaces.">CSS</li>
-                <li style="--i: 2" data-i18n-attr="data-dica:dicaJs" data-dica="Interactive logic and dynamic behavior applied to real-world web applications.">JavaScript</li>
-                <li style="--i: 3" data-i18n-attr="data-dica:dicaFigma" data-dica="UI/UX prototyping focused on usability and clear visual communication.">Figma</li>
+              <ul class="chips skills">
+                <li><button type="button" class="skill" data-i18n-attr="data-dica:dicaHtml" data-dica="Semantic and accessible structuring of web pages applied in real projects.">HTML</button></li>
+                <li><button type="button" class="skill" data-i18n-attr="data-dica:dicaCss" data-dica="Responsive layouts, animations, and modern UI styling used in production interfaces.">CSS</button></li>
+                <li><button type="button" class="skill" data-i18n-attr="data-dica:dicaJs" data-dica="Interactive logic and dynamic behavior applied to real-world web applications.">JavaScript</button></li>
+                <li><button type="button" class="skill" data-i18n-attr="data-dica:dicaFigma" data-dica="UI/UX prototyping focused on usability and clear visual communication.">Figma</button></li>
               </ul>
+              <p class="skill-dica" id="dica-1" aria-live="polite"></p>
           </div>
-          <div class="bloco habilidade">
+          <div class="bloco habilidade" style="--cor: var(--ciano)">
             <span class="numero" aria-hidden="true">02</span>
               <h3 data-i18n="catProgramacao">Programming &amp; Systems</h3>
-              <ul class="chips">
-                <li style="--i: 4" data-i18n-attr="data-dica:dicaCpp" data-dica="Performance-oriented programming applied to embedded and automation systems.">C++</li>
-                <li style="--i: 5" data-i18n-attr="data-dica:dicaArduino" data-dica="Rapid prototyping and automation using sensors and actuators in practical projects.">Arduino</li>
-                <li style="--i: 6" data-i18n-attr="data-dica:dicaEsp32" data-dica="IoT development with wireless communication, including ESP-NOW and Wi-Fi.">ESP32</li>
-                <li style="--i: 7" data-i18n-attr="data-dica:dicaRasp" data-dica="Embedded computing applied to system automation and service integration.">Raspberry Pi</li>
+              <ul class="chips skills">
+                <li><button type="button" class="skill" data-i18n-attr="data-dica:dicaCpp" data-dica="Performance-oriented programming applied to embedded and automation systems.">C++</button></li>
+                <li><button type="button" class="skill" data-i18n-attr="data-dica:dicaArduino" data-dica="Rapid prototyping and automation using sensors and actuators in practical projects.">Arduino</button></li>
+                <li><button type="button" class="skill" data-i18n-attr="data-dica:dicaEsp32" data-dica="IoT development with wireless communication, including ESP-NOW and Wi-Fi.">ESP32</button></li>
+                <li><button type="button" class="skill" data-i18n-attr="data-dica:dicaRasp" data-dica="Embedded computing applied to system automation and service integration.">Raspberry Pi</button></li>
               </ul>
+              <p class="skill-dica" id="dica-2" aria-live="polite"></p>
           </div>
-          <div class="bloco habilidade">
+          <div class="bloco habilidade" style="--cor: var(--ambar)">
             <span class="numero" aria-hidden="true">03</span>
               <h3 data-i18n="catHardware">Hardware &amp; Making</h3>
-              <ul class="chips">
-                <li style="--i: 8" data-i18n-attr="data-dica:dica3d" data-dica="Design and production of functional parts for real automation and IoT solutions." data-i18n="imp3d">3D Printing</li>
-                <li style="--i: 9" data-i18n-attr="data-dica:dicaFusion" data-dica="Technical 3D modeling focused on mechanical and functional components.">Fusion360</li>
-                <li style="--i: 10" data-i18n-attr="data-dica:dicaRobotica" data-dica="Integration of sensors, actuators, and control logic in applied automation systems." data-i18n="robotica">Robotics</li>
+              <ul class="chips skills">
+                <li><button type="button" class="skill" data-i18n-attr="data-dica:dica3d" data-dica="Design and production of functional parts for real automation and IoT solutions." data-i18n="imp3d">3D Printing</button></li>
+                <li><button type="button" class="skill" data-i18n-attr="data-dica:dicaFusion" data-dica="Technical 3D modeling focused on mechanical and functional components.">Fusion360</button></li>
+                <li><button type="button" class="skill" data-i18n-attr="data-dica:dicaRobotica" data-dica="Integration of sensors, actuators, and control logic in applied automation systems." data-i18n="robotica">Robotics</button></li>
               </ul>
+              <p class="skill-dica" id="dica-3" aria-live="polite"></p>
           </div>
         </div>
       </section>
