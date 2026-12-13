@@ -337,6 +337,45 @@
           scrollTrigger: { trigger: vitrine, start: 'top top', end: () => `+=${distancia()}`, scrub: true, invalidateOnRefresh: true },
         });
 
+        // Rastro de velocidade: com a corrida rápida, as imagens borram na horizontal (desfoque SVG só no eixo X)
+        // e inclinam um pouco no sentido do movimento; parando, voltam nítidas. O filtro só fica ligado enquanto borra.
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.style.cssText = 'position:absolute;width:0;height:0';
+        svg.innerHTML = '<filter id="rastro" x="-15%" width="130%"><feGaussianBlur stdDeviation="0 0"/></filter>';
+        document.body.append(svg);
+        const desfoque = svg.querySelector('feGaussianBlur');
+        const imagens = $$('.projeto-imagem img', vitrine);
+        const molduras = $$('.projeto-imagem', vitrine);
+        const inclinar = molduras.map((el) => gsap.quickTo(el, 'skewX', { duration: 0.4, ease: 'power3.out' }));
+        let borrao = 0;
+        let ligado = false;
+        let grausAntes = 0;
+        const rastro = () => {
+          const st = corrida.scrollTrigger;
+          const v = st && st.isActive ? st.getVelocity() : 0;
+          const alvo = Math.min(12, Math.abs(v) / 260);
+          borrao += (alvo - borrao) * 0.18;
+          if (borrao < 0.15) borrao = 0;
+          if (borrao || ligado) desfoque.setAttribute('stdDeviation', `${borrao.toFixed(2)} 0`);
+          if (!!borrao !== ligado) {
+            ligado = !!borrao;
+            imagens.forEach((img) => (img.style.filter = ligado ? 'url(#rastro)' : ''));
+          }
+          const graus = Math.round(gsap.utils.clamp(-5, 5, -v / 900) * 10) / 10;
+          if (graus !== grausAntes) {
+            grausAntes = graus;
+            inclinar.forEach((f) => f(graus));
+          }
+        };
+        gsap.ticker.add(rastro);
+        limpar.push(() => {
+          gsap.ticker.remove(rastro);
+          svg.remove();
+          imagens.forEach((img) => (img.style.filter = ''));
+          gsap.set(molduras, { clearProps: 'transform' });
+        });
+
         paineis.forEach((p, i) => {
           const primeiro = i === 0;
           // Gatilho "o painel chegou": o primeiro chega com a rolagem normal (antes do trilho andar).
@@ -352,24 +391,28 @@
           });
 
           const janela = $('.projeto-imagem .janela', p);
-          const img = $('.janela img', p);
           if (janela) {
-            // Imagem estilo Mercedes: abre de um recorte arredondado até a moldura inteira, com zoom que assenta.
-            gsap.fromTo(janela, { clipPath: 'inset(16% 20% 16% 20% round 28px)' }, {
-              clipPath: 'inset(0% 0% 0% 0% round 16px)',
-              ease: 'none',
-              scrollTrigger: primeiro
-                ? { trigger: vitrine, start: 'top 85%', end: 'top top', scrub: true }
-                : { trigger: p, containerAnimation: corrida, start: 'left right', end: 'left 25%', scrub: true },
-            });
-            // Zoom leve que assenta em 1:1 junto com o recorte: com o projeto na tela, a imagem aparece inteira (nada cortado).
-            gsap.fromTo(img, { scale: 1.12 }, {
-              scale: 1,
-              ease: 'none',
-              scrollTrigger: primeiro
-                ? { trigger: vitrine, start: 'top 85%', end: 'top top', scrub: true }
-                : { trigger: p, containerAnimation: corrida, start: 'left right', end: 'left 25%', scrub: true },
-            });
+            // Chegada da imagem: o primeiro projeto sobe inclinado (como a janela do topo); os outros chegam voando
+            // de lado com a corrida, girados em 3D e menores, e assentam retos. Tudo preso à rolagem (vai e volta).
+            gsap.fromTo(
+              janela,
+              primeiro
+                ? { y: 140, rotateX: 22, scale: 0.86, opacity: 0.2, transformPerspective: 1400, transformOrigin: '50% 100%' }
+                : { xPercent: 45, rotateY: -32, rotateZ: 2, scale: 0.8, opacity: 0.2, transformPerspective: 1400, transformOrigin: '0% 50%' },
+              {
+                y: 0,
+                xPercent: 0,
+                rotateX: 0,
+                rotateY: 0,
+                rotateZ: 0,
+                scale: 1,
+                opacity: 1,
+                ease: 'power2.out',
+                scrollTrigger: primeiro
+                  ? { trigger: vitrine, start: 'top 90%', end: 'top 5%', scrub: 0.6 }
+                  : { trigger: p, containerAnimation: corrida, start: 'left right', end: 'left 30%', scrub: 0.6 },
+              },
+            );
           }
           const letras = $$('.letra', p);
           if (letras.length) {
@@ -402,11 +445,12 @@
           ScrollTrigger.create({ trigger: p, start: 'top 55%', end: 'bottom 55%', onToggle: (self) => self.isActive && tingir(p) });
           const janela = $('.projeto-imagem .janela', p);
           if (janela) {
-            gsap.fromTo(janela, { clipPath: 'inset(10% 12% 10% 12% round 24px)' }, {
-              clipPath: 'inset(0% 0% 0% 0% round 16px)',
-              ease: 'none',
-              scrollTrigger: { trigger: janela, start: 'top bottom', end: 'top 35%', scrub: true },
-            });
+            // Celular/tablet: a imagem sobe inclinada e assenta reta (como a janela do topo).
+            gsap.fromTo(
+              janela,
+              { y: 90, rotateX: 20, scale: 0.88, opacity: 0.2, transformPerspective: 1000, transformOrigin: '50% 100%' },
+              { y: 0, rotateX: 0, scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: janela, start: 'top bottom', end: 'top 45%', scrub: 0.5 } },
+            );
           }
           const letras = $$('.letra', p);
           if (letras.length) gsap.from(letras, { yPercent: 110, stagger: 0.03, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 60%' } });
