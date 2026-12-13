@@ -1,7 +1,6 @@
 // Comportamentos do portfólio (o movimento ligado à rolagem fica em scripts/movimento.js).
 //   1. Idioma (PT/EN) — inglês lido do próprio HTML, português de scripts/textos.js
 //   2. Efeito de digitação no título ("Hey, I'm ...") e terminal do topo
-//   Rede animada do fundo do topo (canvas)
 //   Formulário de contato, seção ativa no menu e ano do rodapé
 
 document.documentElement.classList.add('js'); // o CSS só esconde o que anima quando há JS
@@ -133,88 +132,6 @@ function reiniciarTerminal() {
 }
 
 aplicarIdioma(idioma); // também inicia a digitação
-
-// ---------- Rede do fundo do topo ----------
-// Nós que andam devagar, ligados quando estão perto, e "pacotes" que correm pelas ligações (como sensores trocando mensagens).
-// Para quando o topo sai da tela; com pouco movimento, desenha um quadro parado.
-(() => {
-  const tela = document.querySelector('.rede');
-  const ctx = tela.getContext('2d');
-  let largura = 0, altura = 0, nos = [], pacotes = [], rodando = false, quadro = 0;
-  const DIST = 150;
-
-  function montar() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    largura = tela.clientWidth;
-    altura = tela.clientHeight;
-    tela.width = largura * dpr;
-    tela.height = altura * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const qtd = Math.round(Math.min(70, (largura * altura) / 16000));
-    nos = Array.from({ length: qtd }, () => ({
-      x: Math.random() * largura,
-      y: Math.random() * altura,
-      vx: (Math.random() - 0.5) * 0.25,
-      vy: (Math.random() - 0.5) * 0.25,
-      r: 1.6 + Math.random() * 1.6,
-    }));
-    pacotes = [];
-  }
-
-  function desenhar() {
-    ctx.clearRect(0, 0, largura, altura);
-    for (const n of nos) {
-      n.x += n.vx;
-      n.y += n.vy;
-      if (n.x < 0 || n.x > largura) n.vx *= -1;
-      if (n.y < 0 || n.y > altura) n.vy *= -1;
-    }
-    for (let i = 0; i < nos.length; i++) {
-      for (let k = i + 1; k < nos.length; k++) {
-        const a = nos[i], b = nos[k];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d > DIST) continue;
-        ctx.strokeStyle = `rgba(37, 99, 235, ${0.16 * (1 - d / DIST)})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-        if (rodando && pacotes.length < 14 && Math.random() < 0.0009) pacotes.push({ a, b, t: 0 });
-      }
-    }
-    ctx.fillStyle = 'rgba(37, 99, 235, 0.45)';
-    for (const n of nos) {
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    pacotes = pacotes.filter((p) => (p.t += 0.012) < 1);
-    for (const p of pacotes) {
-      const x = p.a.x + (p.b.x - p.a.x) * p.t, y = p.a.y + (p.b.y - p.a.y) * p.t;
-      ctx.fillStyle = 'rgba(8, 145, 178, 0.9)';
-      ctx.beginPath();
-      ctx.arc(x, y, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    if (rodando) quadro = requestAnimationFrame(desenhar);
-  }
-
-  new ResizeObserver(() => {
-    montar();
-    if (!rodando) desenhar();
-  }).observe(tela);
-  if (poucoMovimento) return;
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !rodando) {
-      rodando = true;
-      quadro = requestAnimationFrame(desenhar);
-    } else if (!e.isIntersecting && rodando) {
-      rodando = false;
-      cancelAnimationFrame(quadro);
-    }
-  }).observe(tela);
-})();
 
 // ---------- 5. Formulário de contato ----------
 // Validação ao sair do campo, erro específico ao lado, nada apagado, botão que vira spinner e check.

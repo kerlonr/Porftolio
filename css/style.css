@@ -378,7 +378,7 @@ img {
   inset: 0 0 auto;
   height: 3px;
   z-index: 30;
-  background: linear-gradient(90deg, var(--azul-2), var(--azul), var(--azul-2));
+  background: var(--azul);
   transform-origin: 0 50%;
   transform: scaleX(0);
   animation: progresso linear both;
@@ -399,14 +399,6 @@ img {
   display: flex;
   background: linear-gradient(180deg, var(--lavagem), var(--fundo) 85%);
   overflow: clip;
-}
-.rede {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  mask-image: linear-gradient(#000 60%, transparent 98%);
-  pointer-events: none;
 }
 .home-conteudo {
   position: relative;
@@ -472,10 +464,7 @@ img {
   white-space: nowrap;
 }
 .digitando {
-  background: linear-gradient(90deg, var(--azul), var(--azul-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--azul); /* segunda linha do título em azul sólido (sem degradê) */
 }
 .cursor {
   display: inline-block;
@@ -508,7 +497,7 @@ img {
   position: absolute;
   right: var(--margem);
   top: 104px; /* na altura do nome, acima do título: não encosta na palavra digitada mais longa (medido de 1001 a 2560px) */
-  width: clamp(150px, 12vw, 260px);
+  width: clamp(120px, 8.5vw, 180px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -518,14 +507,14 @@ img {
   inset: 0;
   width: 100%;
   height: 100%;
-  animation: girar 22s linear infinite;
+  animation: girar 40s linear infinite;
   overflow: visible;
 }
 .selo text {
-  font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  fill: var(--texto-2);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  fill: var(--secundario);
 }
 .selo-centro {
   display: grid;
@@ -533,10 +522,9 @@ img {
   width: 44%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--azul);
-  color: #fff;
-  font-size: clamp(28px, 2.4vw, 48px);
-  box-shadow: 0 20px 50px -18px rgb(37 99 235 / 0.7);
+  border: 1px solid var(--divisoria);
+  color: var(--texto);
+  font-size: clamp(20px, 1.5vw, 30px);
 }
 
 /* Convite para rolar: um traço que desce sem parar. */
@@ -860,13 +848,9 @@ img {
   min-height: clamp(240px, 18vw, 340px);
 }
 .habilidade .numero {
-  font-size: clamp(56px, 5vw, 104px);
-  font-weight: 500;
-  letter-spacing: -0.05em;
-  line-height: 0.8;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--divisoria);
-  transition: -webkit-text-stroke-color 0.3s;
+  font: 600 14px / 1 ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  color: var(--cor);
 }
 .habilidade:nth-child(3) {
   --cor: var(--indigo);
@@ -877,15 +861,9 @@ img {
 .habilidade:nth-child(5) {
   --cor: var(--ambar);
 }
-.habilidade .numero {
-  -webkit-text-stroke-color: color-mix(in srgb, var(--cor) 35%, transparent);
-}
 .habilidade:hover {
   border-color: color-mix(in srgb, var(--cor) 45%, var(--divisoria));
   box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--cor) 45%, transparent);
-}
-.habilidade:hover .numero {
-  -webkit-text-stroke-color: var(--cor);
 }
 /* Faixa fina no alto do cartão, na cor da área; cresce ao passar o mouse. */
 .habilidade::before {
@@ -945,27 +923,12 @@ img {
   white-space: nowrap;
   color: var(--texto);
 }
-.faixa li::after {
-  content: '';
-  width: 0.22em;
-  height: 0.22em;
-  margin-inline: 0.5em;
-  border-radius: 50%;
-  background: var(--azul);
+.faixa li {
+  padding-right: 0.8em;
 }
-/* Linha de baixo vazada (só contorno): decorativa, a mesma lista está escrita na linha de cima e no Sobre. */
+/* Linha de baixo em cinza: mesma lista, tom mais baixo (dois tons, sem contorno vazado). */
 .faixa-linha.reversa li {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--texto);
-}
-.faixa li:nth-child(4n + 2)::after {
-  background: var(--indigo);
-}
-.faixa li:nth-child(4n + 3)::after {
-  background: var(--ciano-claro);
-}
-.faixa li:nth-child(4n + 4)::after {
-  background: var(--ambar-claro);
+  color: var(--secundario);
 }
 
 /* ========== 7. Projetos ========== */
@@ -988,7 +951,7 @@ img {
 .vitrine-barra i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--azul), var(--azul-2));
+  background: var(--p-acento, var(--azul));
   transform-origin: 0 50%;
 }
 .trilho {
@@ -1020,24 +983,9 @@ img {
   width: calc(100vw - 2 * var(--margem));
   max-height: 100%;
 }
-/* Número gigante vazado atrás de cada projeto (decorativo). */
 .projeto {
   position: relative;
   isolation: isolate;
-}
-.projeto-indice {
-  position: absolute;
-  left: -0.04em;
-  bottom: -0.2em;
-  z-index: -1;
-  font-size: clamp(160px, 24vw, 460px);
-  font-weight: 600;
-  letter-spacing: -0.06em;
-  line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--divisoria);
-  pointer-events: none;
-  user-select: none;
 }
 /* Letras do nome do projeto: cada uma sobe da sua máscara (movimento.js). */
 .letra-mascara {
@@ -1078,9 +1026,6 @@ img {
 }
 .vitrine.imersiva .projeto-num {
   color: var(--p-acento);
-}
-.vitrine.imersiva .projeto-indice {
-  -webkit-text-stroke-color: color-mix(in srgb, var(--p-acento) 20%, transparent);
 }
 .vitrine.imersiva .chips li {
   background: rgb(255 255 255 / 0.08);
@@ -1189,7 +1134,7 @@ img {
   width: 100%;
   padding: clamp(32px, 4vw, 72px);
   border-radius: 28px;
-  background: linear-gradient(150deg, var(--azul), #1e3a8a); /* do azul ao azul-escuro: texto branco passa de 5:1 em todo o degradê */
+  background: var(--azul); /* texto branco por cima: 5.2:1 */
   color: #fff;
   transform-origin: 0 50%;
   transition: box-shadow 0.4s var(--suave);
@@ -1222,7 +1167,7 @@ img {
 #contact {
   margin-top: clamp(96px, 12vw, 220px);
   padding-block: clamp(80px, 9vw, 180px);
-  background: linear-gradient(160deg, var(--lavagem), color-mix(in srgb, var(--azul-2) 10%, var(--fundo)));
+  background: var(--lavagem);
 }
 .contato-grade {
   display: grid;
@@ -1449,10 +1394,6 @@ img {
 }
 .rodape-nome span {
   display: block;
-  background: linear-gradient(180deg, #fff 30%, #7fb0ff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   padding-bottom: 0.04em;
 }
 
@@ -1603,9 +1544,6 @@ img {
   }
   .projeto-imagem {
     order: -1;
-  }
-  .projeto-indice {
-    display: none;
   }
   .projeto-imagem .janela img {
     max-height: none;

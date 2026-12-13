@@ -126,7 +126,6 @@
       // ---------- 3. Topo ----------
       const entrada = gsap.timeline({ defaults: { ease: 'expo.out', duration: 1.4 } });
       entrada
-        .from('.rede', { opacity: 0, duration: 2, ease: 'power2.out' }, 0)
         .from('.home-quem', { y: 24, opacity: 0 }, 0.1)
         .from('.linha-h1', { yPercent: 115, rotate: 3, stagger: 0.12 }, 0.15)
         .from('.home-base > *', { y: 40, opacity: 0, stagger: 0.08 }, 0.55);
@@ -362,14 +361,6 @@
               scrollTrigger: primeiro
                 ? { trigger: vitrine, start: 'top bottom', end: () => `+=${innerHeight + distancia() * 0.4}`, scrub: true }
                 : { trigger: p, containerAnimation: corrida, start: 'left right', end: 'right left', scrub: true },
-            });
-          }
-          const indice = $('.projeto-indice', p);
-          if (indice && !primeiro) {
-            gsap.fromTo(indice, { xPercent: 40 }, {
-              xPercent: -30,
-              ease: 'none',
-              scrollTrigger: { trigger: p, containerAnimation: corrida, start: 'left right', end: 'right left', scrub: true },
             });
           }
           const letras = $$('.letra', p);
