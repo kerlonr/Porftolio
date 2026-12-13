@@ -87,6 +87,8 @@ const TEXTOS = {
     bifrostAlt: 'Página inicial do site da Bifrost: One Bridge, Infinite Possibilities',
     atlasAlt: 'Página inicial do site do projeto Atlas, com o logotipo de dois olhos do robô',
     camaraAlt: 'Tela de título do Câmara 7: usina em pixel art à noite sob o logotipo do jogo',
+    appProjetos: 'Projetos',
+    appLinks: 'Links',
     stack: 'Tecnologias que uso',
     enviando: 'Enviando…',
     enviado: 'Enviado',
@@ -109,4 +111,34 @@ const TEXTOS = {
 const PALAVRAS = {
   en: ['Kerlon', 'an Innovator', 'an IoT Developer', 'a 3D Maker'],
   pt: ['Kerlon', 'um Inovador', 'Dev de IoT', 'Maker 3D'],
+};
+
+// Linhas do terminal do topo: só fatos que já estão no site. '$ ' marca comando; o resto é a resposta.
+const TERMINAL = {
+  en: [
+    '$ whoami',
+    'Kerlon Ribeiro · IoT and automation',
+    '$ ls ~/projects',
+    'bifrost/   atlas/   camara-7/',
+    '$ cat bifrost/README',
+    'sensors (ESP-NOW, LoRa, MQTT) → gateways → Raspberry Pi',
+    '$ cat atlas/README',
+    'robot: body, face and controller (Flutter over Bluetooth)',
+    '$ ./camara-7 --version',
+    'Godot · pixel art · updates of about 4 MB',
+    '$ open #contact',
+  ],
+  pt: [
+    '$ whoami',
+    'Kerlon Ribeiro · IoT e automação',
+    '$ ls ~/projetos',
+    'bifrost/   atlas/   camara-7/',
+    '$ cat bifrost/LEIAME',
+    'sensores (ESP-NOW, LoRa, MQTT) → gateways → Raspberry Pi',
+    '$ cat atlas/LEIAME',
+    'robô: corpo, rosto e controle (Flutter por Bluetooth)',
+    '$ ./camara-7 --versao',
+    'Godot · pixel art · atualizações de cerca de 4 MB',
+    '$ abrir #contato',
+  ],
 };

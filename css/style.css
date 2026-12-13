@@ -320,9 +320,31 @@ img {
 /* ========== 4. Home ========== */
 
 .home {
-  /* Estilo Termius: título gigante e leve, uma ação, pílulas e uma "janela" do trabalho que se achata ao rolar. */
+  /* Estilo Termius: tela cheia, título gigante e leve, uma ação e uma janela de app que se achata ao rolar. */
+  position: relative;
   text-align: center;
-  padding-top: clamp(40px, 8vw, 112px);
+  overflow-x: clip;
+}
+.rede {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* some suave embaixo, para a janela e o texto ficarem limpos */
+  mask-image: linear-gradient(#000 55%, transparent 92%);
+  pointer-events: none;
+}
+.home-conteudo {
+  position: relative;
+}
+/* Primeira tela: título no meio, e só o topo da janela aparecendo embaixo (convite para rolar). */
+.home-topo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100svh - 56px - 140px);
+  padding-block: 40px 24px;
 }
 .foto {
   width: 88px;
@@ -375,14 +397,9 @@ img {
   margin-top: 36px;
   animation: surgir 0.9s 0.35s var(--suave) both;
 }
-.pilulas {
-  justify-content: center;
-  margin-top: 28px;
-  animation: surgir 0.9s 0.45s var(--suave) both;
-}
 /* Janela do trabalho: começa inclinada e achata conforme a página rola (como o mockup do Termius). */
 .cena {
-  margin-top: clamp(40px, 6vw, 80px);
+  margin-top: 0;
   perspective: 1200px;
   overflow-x: clip; /* a janela inclinada e ampliada não cria rolagem horizontal */
   padding-bottom: 8px; /* folga para a sombra não ser cortada */
@@ -415,6 +432,135 @@ img {
   height: 10px;
   border-radius: 50%;
   background: var(--divisoria);
+}
+.aba {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--secundario);
+  white-space: nowrap;
+}
+.aba.ativa {
+  background: var(--fundo);
+  color: var(--texto);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+/* Corpo da janela do topo: barra lateral clara + terminal escuro. */
+.app-corpo {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 440px;
+  text-align: left;
+}
+.app-lateral {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 20px 14px;
+  background: var(--superficie);
+  border-right: 1px solid var(--divisoria);
+}
+.app-rotulo {
+  margin: 8px 10px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--secundario);
+}
+.app-rotulo:not(:first-child) {
+  margin-top: 18px;
+}
+.app-item {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  column-gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texto);
+}
+.app-item small {
+  grid-column: 2;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--secundario);
+}
+.app-item .ic {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--azul) 12%, var(--fundo));
+  color: var(--azul);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+}
+.app-item.ativo {
+  background: var(--fundo);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 0 0 1px var(--divisoria);
+}
+.terminal {
+  margin: 0;
+  padding: 24px 28px;
+  background: #0b1220;
+  color: #e2e8f0;
+  font: 15px/1.75 ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow: hidden;
+}
+.t-prompt {
+  color: #60a5fa;
+}
+.t-saida {
+  color: #94a3b8;
+}
+.terminal-cursor {
+  display: inline-block;
+  width: 9px;
+  height: 18px;
+  margin-left: 2px;
+  vertical-align: -3px;
+  background: #22d3ee;
+  animation: piscar 1s steps(1) infinite;
+}
+
+/* Faixa de tecnologias: rola sem parar, some nas bordas; pausa com o mouse em cima. */
+.faixa {
+  display: flex;
+  overflow: hidden;
+  margin-top: clamp(48px, 6vw, 88px);
+  padding-block: 22px;
+  border-block: 1px solid var(--divisoria);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.faixa-trilho {
+  display: flex;
+  flex: none;
+  gap: 56px;
+  padding: 0 28px;
+  list-style: none;
+  animation: faixa 40s linear infinite;
+}
+.faixa:hover .faixa-trilho {
+  animation-play-state: paused;
+}
+.faixa li {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--secundario);
+  white-space: nowrap;
+}
+@keyframes faixa {
+  to {
+    transform: translateX(-100%);
+  }
 }
 .janela-titulo {
   min-width: 0;
@@ -947,6 +1093,14 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .faixa-trilho {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 12px;
+  }
+  .faixa-trilho[aria-hidden='true'] {
+    display: none;
+  }
   html {
     scroll-behavior: auto;
   }
@@ -967,7 +1121,22 @@ img {
 }
 
 @media (max-width: 1000px) {
-  /* Tablet e celular: título menor; contato empilhado. */
+  /* Tablet e celular: título menor; janela só com o terminal; contato empilhado. */
+  .app-corpo {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 320px;
+  }
+  .app-lateral,
+  .aba:not(.ativa) {
+    display: none;
+  }
+  .terminal {
+    padding: 18px;
+    font-size: 13px;
+  }
+  .home-topo {
+    min-height: calc(100svh - 56px - 100px);
+  }
   .home h1 {
     font-size: clamp(36px, 8.6vw, 72px);
   }

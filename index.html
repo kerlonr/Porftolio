@@ -42,39 +42,62 @@
 
     <main>
       <!-- ================= HOME ================= -->
-      <section id="home" class="home conteudo">
-        <img class="foto" src="assets/svg/profile.webp" alt="Kerlon Ribeiro" width="88" height="88" />
-        <h1>
-          <span data-i18n="oiEuSou">Hey, I'm</span>
-          <!-- Linha própria e altura fixa: a palavra digitada não empurra o resto da página. -->
-          <span class="linha-digitada"><span class="digitando" id="digitando">Kerlon</span><span class="cursor" aria-hidden="true"></span></span>
-        </h1>
-        <p class="lead" data-i18n="lead">
-          An IoT enthusiast and automation trainee with a passion for innovative solutions, seamlessly integrating 3D
-          printing technology to drive cutting-edge advancements.
-        </p>
-        <div class="acoes">
-          <a class="botao grande" href="#projects" data-i18n="menuProjetos">Projects</a>
-          <a class="botao grande contorno" href="assets/files/Curriculum.pdf" download="Kerlon-Ribeiro.pdf" data-i18n="curriculo">Curriculum</a>
-        </div>
-        <ul class="chips pilulas" aria-label="Stack" data-i18n-attr="aria-label:stack">
-          <li>Python</li>
-          <li>C++</li>
-          <li>ESP32</li>
-          <li>MQTT</li>
-          <li>Flutter</li>
-          <li>Godot</li>
-        </ul>
-        <div class="cena">
-          <figure class="janela">
-            <div class="janela-barra">
-              <span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="janela-titulo">bifrost.kerlonr.com.br</span>
+      <section id="home" class="home">
+        <!-- Fundo: rede de nós e pacotes (sensores conversando), desenhada em canvas por scripts/main.js. Só decoração. -->
+        <canvas class="rede" aria-hidden="true"></canvas>
+        <div class="conteudo home-conteudo">
+          <div class="home-topo">
+            <img class="foto" src="assets/svg/profile.webp" alt="Kerlon Ribeiro" width="88" height="88" />
+            <h1>
+              <span data-i18n="oiEuSou">Hey, I'm</span>
+              <!-- Linha própria e altura fixa: a palavra digitada não empurra o resto da página. -->
+              <span class="linha-digitada"><span class="digitando" id="digitando">Kerlon</span><span class="cursor" aria-hidden="true"></span></span>
+            </h1>
+            <p class="lead" data-i18n="lead">
+              An IoT enthusiast and automation trainee with a passion for innovative solutions, seamlessly integrating 3D
+              printing technology to drive cutting-edge advancements.
+            </p>
+            <div class="acoes">
+              <a class="botao grande" href="#projects" data-i18n="menuProjetos">Projects</a>
+              <a class="botao grande contorno" href="assets/files/Curriculum.pdf" download="Kerlon-Ribeiro.pdf" data-i18n="curriculo">Curriculum</a>
             </div>
-            <img src="assets/img/bifrost.webp" width="1280" height="800" alt="" decoding="async" />
-          </figure>
+          </div>
+
+          <!-- Janela de "app": barra lateral com os projetos e um terminal que digita fatos do próprio site. Decorativa (o mesmo conteúdo está nas seções). -->
+          <div class="cena" aria-hidden="true">
+            <div class="janela app">
+              <div class="janela-barra">
+                <span class="pontos"><i></i><i></i><i></i></span>
+                <span class="aba ativa">kerlon@portfolio: ~</span>
+                <span class="aba">bifrost.kerlonr.com.br</span>
+              </div>
+              <div class="app-corpo">
+                <div class="app-lateral">
+                  <span class="app-rotulo" data-i18n="appProjetos">Projects</span>
+                  <span class="app-item ativo"><i class="ic">B</i>Bifrost<small>ESP-NOW · LoRa · MQTT</small></span>
+                  <span class="app-item"><i class="ic">A</i>Atlas<small>Raspberry Pi · Flutter</small></span>
+                  <span class="app-item"><i class="ic">C7</i>Câmara 7<small>Godot · Pixel art</small></span>
+                  <span class="app-rotulo" data-i18n="appLinks">Links</span>
+                  <span class="app-item"><i class="ic">Ac</i>Acervo<small>acervo.kerlonr.com.br</small></span>
+                </div>
+                <pre class="terminal"><code id="terminal"></code><span class="terminal-cursor"></span></pre>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
+
+      <!-- Faixa de tecnologias rolando (a segunda cópia só fecha o laço da animação). -->
+      <div class="faixa" role="region" aria-label="Stack" data-i18n-attr="aria-label:stack">
+        <ul class="faixa-trilho">
+          <li>Python</li><li>C++</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Figma</li><li>Arduino</li><li>ESP32</li>
+          <li>Raspberry Pi</li><li>MQTT</li><li>ESP-NOW</li><li>LoRa</li><li>Flutter</li><li>Godot</li><li>Fusion360</li><li data-i18n="imp3d">3D Printing</li>
+        </ul>
+        <ul class="faixa-trilho" aria-hidden="true">
+          <li>Python</li><li>C++</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Figma</li><li>Arduino</li><li>ESP32</li>
+          <li>Raspberry Pi</li><li>MQTT</li><li>ESP-NOW</li><li>LoRa</li><li>Flutter</li><li>Godot</li><li>Fusion360</li><li data-i18n="imp3d">3D Printing</li>
+        </ul>
+      </div>
 
       <!-- ================= ABOUT ================= -->
       <section id="about" class="secao conteudo">
