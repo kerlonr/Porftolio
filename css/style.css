@@ -126,6 +126,9 @@ img {
   color: var(--c);
   box-shadow: inset 0 0 0 1px var(--c);
 }
+.botao:not(.pequeno) {
+  min-height: 44px;
+}
 .botao.pequeno {
   padding: 5px 13px;
   font-size: 13px;
@@ -237,10 +240,12 @@ img {
   transform: scaleX(0);
   transition: transform 0.25s;
 }
-.barra nav a:not(.botao):hover {
+.barra nav a:not(.botao):hover,
+.barra nav a[aria-current='location'] {
   color: var(--texto);
 }
-.barra nav a:not(.botao):hover::after {
+.barra nav a:not(.botao):hover::after,
+.barra nav a[aria-current='location']::after {
   transform: scaleX(1);
 }
 .idioma {
@@ -257,6 +262,33 @@ img {
 .idioma:hover {
   color: var(--texto);
   border-color: var(--roxo);
+}
+
+/* Alvos de toque de 44px sem mudar o visual: links de texto ganham altura; botões pequenos, uma área invisível. */
+.marca,
+.barra nav a:not(.botao),
+.rodape nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
+}
+.marca {
+  min-width: 44px;
+  padding-inline: 0;
+}
+.barra nav a:not(.botao)::after {
+  bottom: 8px; /* sublinhado perto do texto, não do fim da área de toque */
+}
+.idioma,
+.barra .botao {
+  position: relative;
+}
+.idioma::before,
+.barra .botao::before {
+  content: '';
+  position: absolute;
+  inset: -10px -6px;
 }
 
 /* Barra de progresso da rolagem (só em navegadores com animation-timeline). */
@@ -281,7 +313,7 @@ img {
 
 .home {
   text-align: center;
-  padding-block: clamp(64px, 11vw, 128px) clamp(56px, 8vw, 96px);
+  padding-block: clamp(40px, 11vw, 128px) clamp(40px, 8vw, 96px);
 }
 .foto {
   width: 120px;
@@ -338,7 +370,7 @@ img {
 /* ========== 5. Seções ========== */
 
 .secao {
-  padding-top: clamp(72px, 10vw, 120px);
+  padding-top: clamp(48px, 10vw, 120px);
 }
 .titulo-secao {
   margin-bottom: 40px;
@@ -600,7 +632,7 @@ img {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 16px 40px;
-  margin-top: 120px;
+  margin-top: clamp(64px, 10vw, 120px);
   padding-block: 32px 48px;
   border-top: 1px solid var(--divisoria);
   font-size: 14px;
@@ -709,9 +741,12 @@ img {
   }
 }
 @media (max-width: 440px) {
-  /* Menu não cabe inteiro: "Contato" sai (o botão da seção Sobre leva até lá). */
-  .barra nav a[href='#contact'] {
+  /* Menu não cabe inteiro: sai o "Currículo" da barra (continua no topo da página), e o Contato fica sempre à vista. */
+  .barra .botao {
     display: none;
+  }
+  .barra nav {
+    gap: 8px;
   }
 }
 @media (max-width: 560px) {

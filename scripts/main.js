@@ -162,5 +162,24 @@ if (!poucoMovimento && matchMedia('(hover: hover) and (pointer: fine)').matches)
   });
 }
 
+// ---------- Seção ativa no menu ----------
+// O link da seção que está na tela ganha aria-current="location" (o CSS desenha o sublinhado).
+const linksMenu = [...document.querySelectorAll('.barra nav a[href^="#"]')];
+const secoes = linksMenu.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const observadorSecao = new IntersectionObserver(
+  (entradas) => {
+    for (const e of entradas) {
+      if (!e.isIntersecting) continue;
+      for (const a of linksMenu) {
+        if (a.getAttribute('href') === `#${e.target.id}`) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      }
+    }
+  },
+  // Faixa fina no meio da tela: a seção que cruza o meio é a atual.
+  { rootMargin: '-45% 0px -50% 0px' },
+);
+secoes.forEach((sec) => observadorSecao.observe(sec));
+
 // ---------- 5. Ano do rodapé ----------
 document.getElementById('ano').textContent = String(new Date().getFullYear());
