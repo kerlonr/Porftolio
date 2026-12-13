@@ -46,6 +46,7 @@
   --sobre-cor: #fff; /* texto sobre botão colorido */
   --c: var(--roxo); /* cor do bloco atual; projetos e categorias trocam */
   --c2: var(--roxo-2);
+  --suave: cubic-bezier(0.28, 0.11, 0.32, 1); /* curva de movimento do site (suave no fim, como a Apple) */
   --raio-botao: 8px; /* botões e campos: cantos leves, não pílula */
   --sombra: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -12px rgb(0 0 0 / 0.18);
   color-scheme: light;
@@ -341,14 +342,14 @@ img {
   aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
-  animation: surgir 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: surgir 0.9s var(--suave) both;
 }
 .home h1 {
   font-size: clamp(40px, 5.6vw, 84px);
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.05;
-  animation: surgir 0.9s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: surgir 0.9s 0.1s var(--suave) both;
 }
 .linha-digitada {
   display: block;
@@ -376,14 +377,14 @@ img {
   font-size: clamp(18px, 1.7vw, 22px);
   line-height: 1.42;
   color: var(--secundario);
-  animation: surgir 0.9s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: surgir 0.9s 0.25s var(--suave) both;
 }
 .home .acoes {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 36px;
-  animation: surgir 0.9s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: surgir 0.9s 0.35s var(--suave) both;
 }
 
 /* ========== 5. Seções ========== */
@@ -487,7 +488,7 @@ img {
   --perto: 0; /* 1 com o mouse em cima, 0 fora */
   transform: perspective(900px) rotateY(calc(var(--rx) * -16deg)) rotateX(calc(var(--ry) * 12deg))
     translateZ(calc(var(--perto) * 40px)) scale(calc(1 + var(--perto) * 0.03));
-  transition: transform var(--duracao-carta, 0.6s) cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform var(--duracao-carta, 0.6s) var(--suave);
   will-change: transform;
 }
 /* Enquanto o mouse se move, a resposta é quase imediata; ao sair, volta devagar. */
@@ -549,7 +550,7 @@ img {
   border-radius: 4px;
   background: linear-gradient(90deg, var(--c), var(--c2));
   transform-origin: 0 50%;
-  transition: transform 0.8s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.8s 0.3s var(--suave);
 }
 .js .projeto:not(.visivel) h3::after {
   transform: scaleX(0);
@@ -821,7 +822,7 @@ img {
 .js .revelar {
   opacity: 0;
   transform: translateY(24px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: opacity 0.8s ease, transform 0.8s var(--suave);
 }
 .js .revelar.visivel {
   opacity: 1;
@@ -842,14 +843,54 @@ img {
 .js .projeto.revelar .tela {
   translate: -32px 0;
   transition:
-    translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform var(--duracao-carta, 0.6s) cubic-bezier(0.2, 0.7, 0.2, 1);
+    translate 0.9s var(--suave),
+    transform var(--duracao-carta, 0.6s) var(--suave);
 }
 .js .projeto:nth-of-type(even).revelar:not(.visivel) .tela {
   translate: 32px 0;
 }
 .js .projeto.revelar.visivel .tela {
   translate: 0 0;
+}
+
+/*
+  Movimento ligado à rolagem (estilo Apple): o hero se afasta ao sair, os títulos sobem ao entrar e as telas
+  dos projetos crescem até o tamanho final. Só transform/opacity/scale, sem JS; navegador sem suporte
+  mantém só a entrada normal (IntersectionObserver em scripts/main.js).
+*/
+@supports (animation-timeline: view()) {
+  .home {
+    animation: home-sai linear both;
+    animation-timeline: view();
+    animation-range: exit 15% exit 85%;
+  }
+  .titulo-secao h2 {
+    animation: titulo-entra linear both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 55%;
+  }
+  .tela {
+    animation: tela-entra linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+}
+@keyframes home-sai {
+  to {
+    opacity: 0.15;
+    transform: translateY(-48px) scale(0.96);
+  }
+}
+@keyframes titulo-entra {
+  from {
+    opacity: 0;
+    translate: 0 36px;
+  }
+}
+@keyframes tela-entra {
+  from {
+    scale: 0.88;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
