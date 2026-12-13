@@ -1,10 +1,8 @@
-// Comportamentos do portfólio. Sem bibliotecas: tudo com recursos do navegador.
+// Comportamentos do portfólio (o movimento ligado à rolagem fica em scripts/movimento.js).
 //   1. Idioma (PT/EN) — inglês lido do próprio HTML, português de scripts/textos.js
-//   2. Efeito de digitação no título ("Hey, I'm ...")
-//   3. Elementos aparecendo ao rolar a página
-//   4. Prévias (iframes): carregam só perto da tela e são escaladas para caber
-//   Carta 3D: a tela do projeto inclina e vem para a frente onde o mouse está
-//   5. Ano do rodapé
+//   2. Efeito de digitação no título ("Hey, I'm ...") e terminal do topo
+//   Rede animada do fundo do topo (canvas)
+//   Formulário de contato, seção ativa no menu e ano do rodapé
 
 document.documentElement.classList.add('js'); // o CSS só esconde o que anima quando há JS
 
@@ -53,6 +51,8 @@ function aplicarIdioma(novo) {
   document.getElementById('trocar-idioma').textContent = novo === 'pt' ? 'EN' : 'PT';
   reiniciarDigitacao();
   if (typeof reiniciarTerminal === 'function' && terminal) reiniciarTerminal();
+  // Avisa o movimento.js: textos trocados precisam ser divididos em palavras de novo.
+  document.dispatchEvent(new CustomEvent('idioma-trocado'));
 }
 
 document.getElementById('trocar-idioma').addEventListener('click', () => {
@@ -133,46 +133,6 @@ function reiniciarTerminal() {
 }
 
 aplicarIdioma(idioma); // também inicia a digitação
-
-// ---------- 3. Aparecer ao rolar ----------
-const observador = new IntersectionObserver(
-  (entradas) => {
-    for (const e of entradas) {
-      if (e.isIntersecting) {
-        e.target.classList.add('visivel');
-        observador.unobserve(e.target); // anima uma vez só
-      }
-    }
-  },
-  { threshold: 0.15 },
-);
-document.querySelectorAll('.revelar').forEach((el) => observador.observe(el));
-
-// ---------- 4. Prévias ----------
-// Só os projetos com site têm prévia (iframe); os outros mostram uma ilustração.
-// O iframe é desenhado como uma tela de 1280px e reduzido para caber no espaço disponível.
-const LARGURA_PREVIA = 1280;
-const ajustarTela = new ResizeObserver((entradas) => {
-  for (const e of entradas) e.target.style.setProperty('--escala', String(e.contentRect.width / LARGURA_PREVIA));
-});
-
-// Cada prévia carrega um site inteiro: só busca quando o projeto está a ~1 tela de distância.
-const carregarPrevia = new IntersectionObserver(
-  (entradas) => {
-    for (const e of entradas) {
-      if (!e.isIntersecting) continue;
-      const iframe = e.target.querySelector('iframe');
-      iframe.src = iframe.dataset.src;
-      carregarPrevia.unobserve(e.target);
-    }
-  },
-  { rootMargin: '100% 0px' },
-);
-
-document.querySelectorAll('.tela iframe[data-src]').forEach((iframe) => {
-  ajustarTela.observe(iframe.parentElement);
-  carregarPrevia.observe(iframe.parentElement);
-});
 
 // ---------- Rede do fundo do topo ----------
 // Nós que andam devagar, ligados quando estão perto, e "pacotes" que correm pelas ligações (como sensores trocando mensagens).
@@ -255,102 +215,6 @@ document.querySelectorAll('.tela iframe[data-src]').forEach((iframe) => {
     }
   }).observe(tela);
 })();
-
-// ---------- Projetos fixos (estilo Termius) ----------
-// No desktop a seção fica "presa" e a rolagem troca o projeto ativo. Abaixo de 1000px é uma pilha normal.
-const vitrine = document.getElementById('vitrine');
-const itensProjeto = [...vitrine.querySelectorAll('.projeto')];
-const janelasProjeto = [...vitrine.querySelectorAll('.tela .janela')];
-const desktopVitrine = matchMedia('(min-width: 1001px)');
-let ativoProjeto = -1;
-
-const contadorAtual = document.getElementById('contador-atual');
-function ativarProjeto(i) {
-  if (i === ativoProjeto) return;
-  const anterior = ativoProjeto;
-  ativoProjeto = i;
-  itensProjeto.forEach((el, k) => el.classList.toggle('ativo', k === i));
-  janelasProjeto.forEach((el, k) => {
-    el.classList.toggle('ativa', k === i);
-    el.classList.toggle('saiu', k === anterior); // a anterior fica por baixo enquanto a nova é revelada
-  });
-  contadorAtual.textContent = String(i + 1).padStart(2, '0');
-}
-
-// Posição de rolagem (em px da página) em que o projeto i fica ativo.
-function posicaoProjeto(i) {
-  const topo = vitrine.getBoundingClientRect().top + scrollY - 72;
-  const trecho = vitrine.offsetHeight - vitrine.firstElementChild.offsetHeight - 24;
-  return topo + (trecho * (i + 0.5)) / itensProjeto.length;
-}
-
-function atualizarVitrine() {
-  if (!desktopVitrine.matches) return;
-  const topo = vitrine.getBoundingClientRect().top - 72;
-  const trecho = vitrine.offsetHeight - vitrine.firstElementChild.offsetHeight - 24;
-  const p = Math.min(Math.max(-topo / trecho, 0), 0.9999);
-  const i = Math.floor(p * itensProjeto.length);
-  ativarProjeto(i);
-  itensProjeto[i].style.setProperty('--prog', Math.max(0.08, p * itensProjeto.length - i).toFixed(3));
-}
-let quadro = 0;
-addEventListener('scroll', () => {
-  if (!quadro) quadro = requestAnimationFrame(() => ((quadro = 0), atualizarVitrine()));
-}, { passive: true });
-desktopVitrine.addEventListener('change', () => {
-  ativoProjeto = -1;
-  if (desktopVitrine.matches) atualizarVitrine();
-  else itensProjeto.forEach((el) => el.classList.add('ativo'));
-});
-atualizarVitrine();
-if (!desktopVitrine.matches) itensProjeto.forEach((el) => el.classList.add('ativo'));
-
-// Clicar num projeto da lista (ou focar um link dele pelo teclado) leva a rolagem até ele.
-itensProjeto.forEach((el, i) => {
-  const ir = () => {
-    if (!desktopVitrine.matches || i === ativoProjeto) return;
-    scrollTo({ top: posicaoProjeto(i), behavior: poucoMovimento ? 'auto' : 'smooth' });
-    ativarProjeto(i);
-  };
-  el.addEventListener('click', (e) => !e.target.closest('a') && ir());
-  el.addEventListener('focusin', ir);
-});
-
-// ---------- Luz nos cartões ----------
-// Um brilho leve segue o mouse dentro dos cartões (só com mouse e sem pedido de menos movimento).
-if (!poucoMovimento && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  document.querySelectorAll('.bloco, .acervo, .contato').forEach((el) => {
-    el.classList.add('luz');
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--sx', `${e.clientX - r.left}px`);
-      el.style.setProperty('--sy', `${e.clientY - r.top}px`);
-    });
-  });
-}
-
-// ---------- Carta 3D ----------
-// Ao passar o mouse, a tela do projeto inclina para o lado do mouse e vem para a frente.
-// Só com mouse de verdade (no celular não existe "passar por cima") e sem pedido de menos movimento.
-if (!poucoMovimento && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  document.querySelectorAll('.tela').forEach((tela) => {
-    tela.addEventListener('pointermove', (e) => {
-      const caixa = tela.getBoundingClientRect();
-      const x = (e.clientX - caixa.left) / caixa.width; // 0 (esquerda) a 1 (direita)
-      const y = (e.clientY - caixa.top) / caixa.height; // 0 (topo) a 1 (base)
-      tela.classList.add('inclinando');
-      tela.style.setProperty('--rx', (x - 0.5).toFixed(3));
-      tela.style.setProperty('--ry', (y - 0.5).toFixed(3));
-      tela.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
-      tela.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
-      tela.style.setProperty('--perto', '1');
-    });
-    tela.addEventListener('pointerleave', () => {
-      tela.classList.remove('inclinando');
-      ['--rx', '--ry', '--perto'].forEach((v) => tela.style.removeProperty(v)); // volta ao repouso
-    });
-  });
-}
 
 // ---------- 5. Formulário de contato ----------
 // Validação ao sair do campo, erro específico ao lado, nada apagado, botão que vira spinner e check.

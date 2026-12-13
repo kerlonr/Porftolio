@@ -22,6 +22,7 @@
   <body>
     <!-- Barra fina no topo que enche conforme a página rola. -->
     <div class="progresso" aria-hidden="true"></div>
+    <a class="pular" href="#about" data-i18n="pular">Skip to content</a>
 
     <!-- ================= BARRA DO TOPO ================= -->
     <header class="barra">
@@ -46,71 +47,74 @@
         <!-- Fundo: rede de nós e pacotes (sensores conversando), desenhada em canvas por scripts/main.js. Só decoração. -->
         <canvas class="rede" aria-hidden="true"></canvas>
         <div class="conteudo home-conteudo">
-          <div class="home-topo">
-            <img class="foto" src="assets/svg/profile.webp" alt="Kerlon Ribeiro" width="88" height="88" />
-            <h1>
-              <span data-i18n="oiEuSou">Hey, I'm</span>
-              <!-- Linha própria e altura fixa: a palavra digitada não empurra o resto da página. -->
-              <span class="linha-digitada"><span class="digitando" id="digitando">Kerlon</span><span class="cursor" aria-hidden="true"></span></span>
-            </h1>
+          <div class="home-quem">
+            <img class="foto" src="assets/svg/profile.webp" alt="Kerlon Ribeiro" width="72" height="72" />
+            <p><strong>Kerlon Ribeiro</strong><span data-i18n="papel">IoT · Automation · 3D</span></p>
+          </div>
+          <h1 class="home-titulo">
+            <span class="mascara"><span class="linha-h1" data-i18n="oiEuSou">Hey, I'm</span></span>
+            <!-- Linha própria e altura fixa: a palavra digitada não empurra o resto da página. -->
+            <span class="mascara"><span class="linha-h1 linha-digitada"><span class="digitando" id="digitando">Kerlon</span><span class="cursor" aria-hidden="true"></span></span></span>
+          </h1>
+          <!-- Selo que gira (decorativo): tecnologias em volta de uma seta. Só no desktop. -->
+          <div class="selo" aria-hidden="true">
+            <svg viewBox="0 0 200 200">
+              <defs><path id="selo-circulo" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" /></defs>
+              <text><textPath href="#selo-circulo" textLength="500">ESP32 · RASPBERRY PI · MQTT · LORA · ESP-NOW · GODOT · </textPath></text>
+            </svg>
+            <span class="selo-centro">↓</span>
+          </div>
+          <div class="home-base">
             <p class="lead" data-i18n="lead">
               An IoT enthusiast and automation trainee with a passion for innovative solutions, seamlessly integrating 3D
               printing technology to drive cutting-edge advancements.
             </p>
             <div class="acoes">
-              <a class="botao grande" href="#projects" data-i18n="menuProjetos">Projects</a>
-              <a class="botao grande contorno" href="assets/files/Curriculum.pdf" download="Kerlon-Ribeiro.pdf" data-i18n="curriculo">Curriculum</a>
+              <a class="botao grande ima" href="#projects" data-i18n="menuProjetos">Projects</a>
+              <a class="botao grande contorno ima" href="assets/files/Curriculum.pdf" download="Kerlon-Ribeiro.pdf" data-i18n="curriculo">Curriculum</a>
             </div>
-          </div>
-
-          <!-- Janela de "app": barra lateral com os projetos e um terminal que digita fatos do próprio site. Decorativa (o mesmo conteúdo está nas seções). -->
-          <div class="cena" aria-hidden="true">
-            <div class="janela app">
-              <div class="janela-barra">
-                <span class="pontos"><i></i><i></i><i></i></span>
-                <span class="aba ativa">kerlon@portfolio: ~</span>
-                <span class="aba">bifrost.kerlonr.com.br</span>
-              </div>
-              <div class="app-corpo">
-                <div class="app-lateral">
-                  <span class="app-rotulo" data-i18n="appProjetos">Projects</span>
-                  <span class="app-item ativo"><i class="ic">B</i>Bifrost<small>ESP-NOW · LoRa · MQTT</small></span>
-                  <span class="app-item"><i class="ic">A</i>Atlas<small>Raspberry Pi · Flutter</small></span>
-                  <span class="app-item"><i class="ic">C7</i>Câmara 7<small>Godot · Pixel art</small></span>
-                  <span class="app-rotulo" data-i18n="appLinks">Links</span>
-                  <span class="app-item"><i class="ic">Ac</i>Acervo<small>acervo.kerlonr.com.br</small></span>
-                </div>
-                <pre class="terminal"><code id="terminal"></code><span class="terminal-cursor"></span></pre>
-              </div>
-            </div>
+            <a class="rolar" href="#about"><span data-i18n="rolar">Scroll</span><i aria-hidden="true"></i></a>
           </div>
         </div>
       </section>
 
-      <!-- Faixa de tecnologias rolando (a segunda cópia só fecha o laço da animação). -->
-      <div class="faixa" role="region" aria-label="Stack" data-i18n-attr="aria-label:stack">
-        <ul class="faixa-trilho">
-          <li>Python</li><li>C++</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Figma</li><li>Arduino</li><li>ESP32</li>
-          <li>Raspberry Pi</li><li>MQTT</li><li>ESP-NOW</li><li>LoRa</li><li>Flutter</li><li>Godot</li><li>Fusion360</li><li data-i18n="imp3d">3D Printing</li>
-        </ul>
-        <ul class="faixa-trilho" aria-hidden="true">
-          <li>Python</li><li>C++</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Figma</li><li>Arduino</li><li>ESP32</li>
-          <li>Raspberry Pi</li><li>MQTT</li><li>ESP-NOW</li><li>LoRa</li><li>Flutter</li><li>Godot</li><li>Fusion360</li><li data-i18n="imp3d">3D Printing</li>
-        </ul>
+      <!-- Palco: a janela de "app" cresce e se endireita enquanto a página rola (fica presa na tela no desktop).
+           Decorativa: o mesmo conteúdo está nas seções. -->
+      <div class="palco" aria-hidden="true">
+        <div class="cena">
+          <div class="janela app">
+            <div class="janela-barra">
+              <span class="pontos"><i></i><i></i><i></i></span>
+              <span class="aba ativa">kerlon@portfolio: ~</span>
+              <span class="aba">bifrost.kerlonr.com.br</span>
+            </div>
+            <div class="app-corpo">
+              <div class="app-lateral">
+                <span class="app-rotulo" data-i18n="appProjetos">Projects</span>
+                <span class="app-item ativo"><i class="ic">B</i>Bifrost<small>ESP-NOW · LoRa · MQTT</small></span>
+                <span class="app-item"><i class="ic">A</i>Atlas<small>Raspberry Pi · Flutter</small></span>
+                <span class="app-item"><i class="ic">C7</i>Câmara 7<small>Godot · Pixel art</small></span>
+                <span class="app-rotulo" data-i18n="appLinks">Links</span>
+                <span class="app-item"><i class="ic">Ac</i>Acervo<small>acervo.kerlonr.com.br</small></span>
+              </div>
+              <pre class="terminal"><code id="terminal"></code><span class="terminal-cursor"></span></pre>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- ================= ABOUT ================= -->
       <section id="about" class="secao conteudo">
-        <header class="titulo-secao">
-          <h2 data-i18n="sobreTitulo">About Me</h2>
-          <p data-i18n="sobreSub">
-            IoT and automation enthusiast, creating innovative and sustainable tech solutions. Skilled in 3D printing and
-            problem-solving, I transform ideas into impactful results.
-          </p>
-        </header>
+        <h2 class="olho"><span class="olho-num" aria-hidden="true">01</span><span data-i18n="sobreTitulo">About Me</span></h2>
+        <!-- Frase grande: as palavras acendem (cinza → preto) conforme a rolagem. O JS divide em palavras. -->
+        <p class="manifesto" data-i18n="sobreSub">
+          IoT and automation enthusiast, creating innovative and sustainable tech solutions. Skilled in 3D printing and
+          problem-solving, I transform ideas into impactful results.
+        </p>
 
-        <div class="sobre">
-          <div class="bloco revelar">
+        <!-- Mosaico (bento): texto, foto e as três áreas de habilidade. As dicas (data-dica) aparecem ao passar o mouse. -->
+        <div class="bento">
+          <div class="bloco conheca">
             <h3 data-i18n="conhecaTitulo">Get to know me!</h3>
             <p data-i18n-html="conheca1">
               Hey! I'm <strong>Kerlon</strong>, an <strong>IoT enthusiast</strong> and
@@ -124,62 +128,81 @@
             </p>
             <a class="botao contorno" href="#contact" data-i18n="contato">Contact</a>
           </div>
-
-          <div class="bloco revelar">
-            <h3 data-i18n="habilidades">My Skills</h3>
-            <!-- Cada categoria tem uma cor; a dica (data-dica) aparece ao passar o mouse ou focar.
-                 --i escalona a entrada das etiquetas, uma depois da outra. -->
-            <div class="categoria">
-              <h4>Frontend</h4>
+          <figure class="bloco retrato">
+            <img src="assets/svg/profile.webp" alt="" width="1563" height="1563" loading="lazy" decoding="async" />
+            <figcaption><strong>Kerlon Ribeiro</strong><span data-i18n="papel">IoT · Automation · 3D</span></figcaption>
+          </figure>
+          <h3 class="bento-rotulo" data-i18n="habilidades">My Skills</h3>
+          <div class="bloco habilidade">
+            <span class="numero" aria-hidden="true">01</span>
+              <h3>Frontend</h3>
               <ul class="chips">
                 <li style="--i: 0" data-i18n-attr="data-dica:dicaHtml" data-dica="Semantic and accessible structuring of web pages applied in real projects.">HTML</li>
                 <li style="--i: 1" data-i18n-attr="data-dica:dicaCss" data-dica="Responsive layouts, animations, and modern UI styling used in production interfaces.">CSS</li>
                 <li style="--i: 2" data-i18n-attr="data-dica:dicaJs" data-dica="Interactive logic and dynamic behavior applied to real-world web applications.">JavaScript</li>
                 <li style="--i: 3" data-i18n-attr="data-dica:dicaFigma" data-dica="UI/UX prototyping focused on usability and clear visual communication.">Figma</li>
               </ul>
-            </div>
-            <div class="categoria">
-              <h4 data-i18n="catProgramacao">Programming &amp; Systems</h4>
+          </div>
+          <div class="bloco habilidade">
+            <span class="numero" aria-hidden="true">02</span>
+              <h3 data-i18n="catProgramacao">Programming &amp; Systems</h3>
               <ul class="chips">
                 <li style="--i: 4" data-i18n-attr="data-dica:dicaCpp" data-dica="Performance-oriented programming applied to embedded and automation systems.">C++</li>
                 <li style="--i: 5" data-i18n-attr="data-dica:dicaArduino" data-dica="Rapid prototyping and automation using sensors and actuators in practical projects.">Arduino</li>
                 <li style="--i: 6" data-i18n-attr="data-dica:dicaEsp32" data-dica="IoT development with wireless communication, including ESP-NOW and Wi-Fi.">ESP32</li>
                 <li style="--i: 7" data-i18n-attr="data-dica:dicaRasp" data-dica="Embedded computing applied to system automation and service integration.">Raspberry Pi</li>
               </ul>
-            </div>
-            <div class="categoria">
-              <h4 data-i18n="catHardware">Hardware &amp; Making</h4>
+          </div>
+          <div class="bloco habilidade">
+            <span class="numero" aria-hidden="true">03</span>
+              <h3 data-i18n="catHardware">Hardware &amp; Making</h3>
               <ul class="chips">
                 <li style="--i: 8" data-i18n-attr="data-dica:dica3d" data-dica="Design and production of functional parts for real automation and IoT solutions." data-i18n="imp3d">3D Printing</li>
                 <li style="--i: 9" data-i18n-attr="data-dica:dicaFusion" data-dica="Technical 3D modeling focused on mechanical and functional components.">Fusion360</li>
                 <li style="--i: 10" data-i18n-attr="data-dica:dicaRobotica" data-dica="Integration of sensors, actuators, and control logic in applied automation systems." data-i18n="robotica">Robotics</li>
               </ul>
-            </div>
           </div>
         </div>
       </section>
 
+      <!-- Faixa de tecnologias: duas linhas em sentidos opostos; a rolagem acelera e inclina (a segunda cópia de cada linha só fecha o laço). -->
+      <div class="faixa" role="region" aria-label="Stack" data-i18n-attr="aria-label:stack">
+        <div class="faixa-linha">
+          <ul class="faixa-trilho">
+            <li>Python</li><li>C++</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Figma</li><li>Arduino</li><li>ESP32</li>
+          </ul>
+          <ul class="faixa-trilho" aria-hidden="true">
+            <li>Python</li><li>C++</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Figma</li><li>Arduino</li><li>ESP32</li>
+          </ul>
+        </div>
+        <div class="faixa-linha reversa">
+          <ul class="faixa-trilho">
+            <li>Raspberry Pi</li><li>MQTT</li><li>ESP-NOW</li><li>LoRa</li><li>Flutter</li><li>Godot</li><li>Fusion360</li><li data-i18n="imp3d">3D Printing</li>
+          </ul>
+          <ul class="faixa-trilho" aria-hidden="true">
+            <li>Raspberry Pi</li><li>MQTT</li><li>ESP-NOW</li><li>LoRa</li><li>Flutter</li><li>Godot</li><li>Fusion360</li><li data-i18n="imp3d">3D Printing</li>
+          </ul>
+        </div>
+      </div>
+
       <!-- ================= PROJECTS ================= -->
-      <!-- Os projetos principais; o resto fica no Acervo. Cada um tem sua cor: --c (texto/botões) e --c2 (degradê). -->
-      <section id="projects" class="secao conteudo">
-        <header class="titulo-secao">
-          <h2 data-i18n="projetosTitulo">Projects</h2>
+      <!-- Os projetos principais; o resto fica no Acervo. -->
+      <section id="projects" class="secao">
+        <header class="conteudo titulo-secao">
+          <h2 class="olho"><span class="olho-num" aria-hidden="true">02</span><span data-i18n="projetosTitulo">Projects</span></h2>
           <p data-i18n="projetosSub">My main projects. Every other one, from robots to websites, is explained in the Acervo.</p>
         </header>
 
-        <div class="vitrine" id="vitrine" style="--n: 3">
-          <div class="vitrine-fixa">
-            <p class="contador" aria-hidden="true"><span id="contador-atual">01</span> / 03</p>
-            <ol class="vitrine-lista">
-          <li class="projeto ativo" data-i="0">
-            <figure class="janela miniatura">
-              <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">bifrost.kerlonr.com.br</span></div>
-              <img src="assets/img/bifrost.webp" width="1280" height="800" loading="lazy" decoding="async" data-i18n-attr="alt:bifrostAlt" alt="Bifrost site home page: One Bridge, Infinite Possibilities" />
-            </figure>
-            <p class="etiqueta" data-i18n="bifrostEtiqueta">IoT landing page</p>
-            <h3>Bifrost</h3>
-            <div class="projeto-corpo"><div>
-              <p data-i18n="bifrost1">An intelligent communication hub that connects and manages devices using different wireless technologies, seamlessly and efficiently.</p>
+        <!-- Desktop: a seção fica presa e os projetos correm na horizontal conforme a rolagem. Celular: pilha normal. -->
+        <div class="vitrine" id="vitrine">
+          <div class="vitrine-barra" aria-hidden="true"><i></i></div>
+          <ol class="trilho">
+          <li class="projeto" data-i="0">
+            <div class="projeto-texto">
+            <p class="projeto-num" aria-hidden="true">01 / 03</p>
+              <p class="etiqueta" data-i18n="bifrostEtiqueta">IoT landing page</p>
+              <h3>Bifrost</h3>
+            <p data-i18n="bifrost1">An intelligent communication hub that connects and manages devices using different wireless technologies, seamlessly and efficiently.</p>
             <p data-i18n="bifrost2">Sensors that speak different "languages" (ESP-NOW, LoRa, MQTT) send their messages to gateways, and a Raspberry Pi decides where each message goes, translating between protocols.</p>
             <ul class="chips">
               <li>Python</li>
@@ -191,17 +214,20 @@
               <a class="botao" href="https://bifrost.kerlonr.com.br" target="_blank" rel="noreferrer" data-i18n="visitarSite" data-i18n-attr="aria-label:visitarBifrost" aria-label="Visit the Bifrost site">Visit site</a>
               <a class="botao contorno" href="https://github.com/the-bifrost" target="_blank" rel="noreferrer" data-i18n="codigo" data-i18n-attr="aria-label:codigoBifrost" aria-label="Bifrost source code">Code</a>
             </div>
-            </div></div>
+            </div>
+            <div class="projeto-imagem">
+              <figure class="janela">
+                <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">bifrost.kerlonr.com.br</span></div>
+                <img src="assets/img/bifrost.webp" width="1280" height="800" loading="lazy" decoding="async" data-i18n-attr="alt:bifrostAlt" alt="Bifrost site home page: One Bridge, Infinite Possibilities" />
+              </figure>
+            </div>
           </li>
           <li class="projeto" data-i="1">
-            <figure class="janela miniatura">
-              <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">acervo.kerlonr.com.br/projetos/atlas</span></div>
-              <img src="assets/img/atlas.webp" width="1400" height="875" loading="lazy" decoding="async" data-i18n-attr="alt:atlasAlt" alt="Home page of the Atlas project site, with the two-eye logo of the robot" />
-            </figure>
-            <p class="etiqueta" data-i18n="atlasEtiqueta">Robotics, at SETREM</p>
-            <h3>Atlas</h3>
-            <div class="projeto-corpo"><div>
-              <p data-i18n="atlas1">The robot of the Computer Engineering course at SETREM: it drives, finds its position, talks and shows its data in an app.</p>
+            <div class="projeto-texto">
+            <p class="projeto-num" aria-hidden="true">02 / 03</p>
+              <p class="etiqueta" data-i18n="atlasEtiqueta">Robotics, at SETREM</p>
+              <h3>Atlas</h3>
+            <p data-i18n="atlas1">The robot of the Computer Engineering course at SETREM: it drives, finds its position, talks and shows its data in an app.</p>
             <p data-i18n="atlas2">It is split in three parts: the body (motors, GPS, Wi-Fi and telemetry on a Raspberry Pi), the face (an animated face with voice and AI chat) and the controller (a Flutter app that drives it over Bluetooth).</p>
             <ul class="chips">
               <li>Python</li>
@@ -213,17 +239,20 @@
               <a class="botao" href="https://github.com/setrem-robot/orquestrador" target="_blank" rel="noreferrer" data-i18n="codigo" data-i18n-attr="aria-label:codigoAtlas" aria-label="Atlas source code">Code</a>
               <a class="botao contorno" href="https://acervo.kerlonr.com.br/en/projetos/atlas" data-i18n-attr="href:acervoAtlas" data-i18n="verNoAcervo">See in the Acervo</a>
             </div>
-            </div></div>
+            </div>
+            <div class="projeto-imagem">
+              <figure class="janela">
+                <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">acervo.kerlonr.com.br/projetos/atlas</span></div>
+                <img src="assets/img/atlas.webp" width="1400" height="875" loading="lazy" decoding="async" data-i18n-attr="alt:atlasAlt" alt="Home page of the Atlas project site, with the two-eye logo of the robot" />
+              </figure>
+            </div>
           </li>
           <li class="projeto" data-i="2">
-            <figure class="janela miniatura">
-              <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">github.com/kerlonr/camara-7</span></div>
-              <img src="assets/img/camara7.webp" width="1344" height="840" loading="lazy" decoding="async" data-i18n-attr="alt:camaraAlt" alt="Câmara 7 title screen: pixel-art power plant at night under the game logo" />
-            </figure>
-            <p class="etiqueta" data-i18n="camaraEtiqueta">Game</p>
-            <h3>Câmara 7</h3>
-            <div class="projeto-corpo"><div>
-              <p data-i18n="camara1">A 2D mining and horror game set in a fictional mine near Chernobyl, April 1986. You play a Shift C miner and slowly uncover what lies behind Chamber 7.</p>
+            <div class="projeto-texto">
+            <p class="projeto-num" aria-hidden="true">03 / 03</p>
+              <p class="etiqueta" data-i18n="camaraEtiqueta">Game</p>
+              <h3>Câmara 7</h3>
+            <p data-i18n="camara1">A 2D mining and horror game set in a fictional mine near Chernobyl, April 1986. You play a Shift C miner and slowly uncover what lies behind Chamber 7.</p>
             <p data-i18n="camara2">Built in Godot in pixel art, with a Windows installer and automatic updates: the game downloads only the new content (about 4 MB), checks its integrity and never touches your saves.</p>
             <ul class="chips">
               <li>Godot</li>
@@ -234,46 +263,37 @@
               <a class="botao" href="https://github.com/kerlonr/camara-7/releases/latest" target="_blank" rel="noreferrer" data-i18n="baixar" data-i18n-attr="aria-label:baixarCamara" aria-label="Download Câmara 7">Download</a>
               <a class="botao contorno" href="https://github.com/kerlonr/camara-7" target="_blank" rel="noreferrer" data-i18n="codigo" data-i18n-attr="aria-label:codigoCamara" aria-label="Câmara 7 source code">Code</a>
             </div>
-            </div></div>
-          </li>
-            </ol>
-            <!-- Moldura fixa: cada projeto aparece aqui enquanto você rola (só no desktop; no celular cada um traz sua imagem). -->
-            <div class="tela" aria-hidden="true">
-            <figure class="janela ativa" data-i="0">
-              <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">bifrost.kerlonr.com.br</span></div>
-              <img src="assets/img/bifrost.webp" width="1280" height="800" loading="lazy" decoding="async" alt="" />
-            </figure>
-            <figure class="janela" data-i="1">
-              <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">acervo.kerlonr.com.br/projetos/atlas</span></div>
-              <img src="assets/img/atlas.webp" width="1400" height="875" loading="lazy" decoding="async" alt="" />
-            </figure>
-            <figure class="janela" data-i="2">
-              <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">github.com/kerlonr/camara-7</span></div>
-              <img src="assets/img/camara7.webp" width="1344" height="840" loading="lazy" decoding="async" alt="" />
-            </figure>
             </div>
-          </div>
+            <div class="projeto-imagem">
+              <figure class="janela">
+                <div class="janela-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="janela-titulo">github.com/kerlonr/camara-7</span></div>
+                <img src="assets/img/camara7.webp" width="1344" height="840" loading="lazy" decoding="async" data-i18n-attr="alt:camaraAlt" alt="Câmara 7 title screen: pixel-art power plant at night under the game logo" />
+              </figure>
+            </div>
+          </li>
+          <li class="painel-acervo">
+            <a class="acervo" href="https://acervo.kerlonr.com.br/en/" data-i18n-attr="href:acervoLink">
+            <span>
+              <strong data-i18n="acervoTitulo">Want to see everything?</strong>
+              <span data-i18n="acervoTexto">Robots, IoT gateways, games and web systems, all explained in the Acervo.</span>
+            </span>
+            <span class="botao" data-i18n="acervoBotao">Open the Acervo</span>
+          </a>
+          </li>
+          </ol>
         </div>
-
-        <!-- Todos os outros projetos ficam explicados no Acervo. -->
-        <a class="acervo revelar" href="https://acervo.kerlonr.com.br/en/" data-i18n-attr="href:acervoLink">
-          <span>
-            <strong data-i18n="acervoTitulo">Want to see everything?</strong>
-            <span data-i18n="acervoTexto">Robots, IoT gateways, games and web systems, all explained in the Acervo.</span>
-          </span>
-          <span class="botao" data-i18n="acervoBotao">Open the Acervo</span>
-        </a>
       </section>
 
       <!-- ================= CONTACT ================= -->
-      <section id="contact" class="secao conteudo">
+      <section id="contact" class="secao">
+        <div class="conteudo contato-grade">
         <header class="titulo-secao">
-          <h2 data-i18n="contatoTitulo">Contact</h2>
+          <h2 class="olho"><span class="olho-num" aria-hidden="true">03</span><span data-i18n="contatoTitulo">Contact</span></h2>
           <p data-i18n="contatoSub">Feel free to reach out! Whether you have a question, an idea, or just want to connect, I'd love to hear from you.</p>
         </header>
 
         <!-- Enviado pelo FormSubmit direto para o meu e-mail (sem servidor próprio). Com JS: validação, estados e envio sem sair da página. -->
-        <form class="contato revelar" id="form-contato" action="https://formsubmit.co/kerlon.ribeiro1227@gmail.com" method="POST">
+        <form class="contato" id="form-contato" action="https://formsubmit.co/kerlon.ribeiro1227@gmail.com" method="POST">
           <div class="campo">
             <label for="campo-nome" data-i18n="nome">Name</label>
             <input id="campo-nome" required type="text" name="name" placeholder="Enter your name" data-i18n-attr="placeholder:nomePh" autocomplete="name" aria-describedby="erro-nome" />
@@ -324,27 +344,40 @@
             </div>
           </div>
         </form>
+        </div>
       </section>
     </main>
 
     <!-- ================= RODAPÉ ================= -->
-    <footer class="conteudo rodape">
-      <div>
-        <strong>Kerlon Ribeiro</strong>
-        <p data-i18n="rodape">
-          I'm passionate about technology and innovation, always on the lookout for creative solutions in automation and
-          IoT. I love turning ideas into reality!
-        </p>
+    <footer class="rodape">
+      <div class="conteudo rodape-topo">
+        <div>
+          <strong>Kerlon Ribeiro</strong>
+          <p data-i18n="rodape">
+            I'm passionate about technology and innovation, always on the lookout for creative solutions in automation and
+            IoT. I love turning ideas into reality!
+          </p>
+        </div>
+        <nav aria-label="Social">
+          <a href="https://www.linkedin.com/in/kerlon-ribeiro-992856285/" target="_blank" rel="noreferrer">LinkedIn <i aria-hidden="true">↗</i></a>
+          <a href="https://github.com/kerlonr" target="_blank" rel="noreferrer">GitHub <i aria-hidden="true">↗</i></a>
+          <a href="https://www.instagram.com/kerlonn.r/" target="_blank" rel="noreferrer">Instagram <i aria-hidden="true">↗</i></a>
+        </nav>
+        <p class="copyright">© <span id="ano">2026</span> Kerlon Ribeiro</p>
       </div>
-      <nav aria-label="Social">
-        <a href="https://www.linkedin.com/in/kerlon-ribeiro-992856285/" target="_blank" rel="noreferrer">LinkedIn</a>
-        <a href="https://github.com/kerlonr" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://www.instagram.com/kerlonn.r/" target="_blank" rel="noreferrer">Instagram</a>
-      </nav>
-      <p class="copyright">© <span id="ano">2026</span> Kerlon Ribeiro</p>
+      <!-- Nome de ponta a ponta, que sobe quando a página chega ao fim. Decorativo (o nome já está acima). -->
+      <p class="rodape-nome" aria-hidden="true"><span>KERLON RIBEIRO</span></p>
     </footer>
 
-    <script src="scripts/textos.js"></script>
-    <script src="scripts/main.js"></script>
+    <!-- Cursor que segue o mouse (só com mouse e sem pedido de menos movimento). -->
+    <div class="cursor-bola" aria-hidden="true"></div>
+
+    <!-- Movimento: GSAP + ScrollTrigger (licença padrão gratuita da GSAP) e Lenis (MIT), copiados para assets/vendor (sem CDN). -->
+    <script src="assets/vendor/gsap.min.js" defer></script>
+    <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+    <script src="assets/vendor/lenis.min.js" defer></script>
+    <script src="scripts/textos.js" defer></script>
+    <script src="scripts/main.js" defer></script>
+    <script src="scripts/movimento.js" defer></script>
   </body>
 </html>
