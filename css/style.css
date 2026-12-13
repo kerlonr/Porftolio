@@ -172,6 +172,10 @@ img {
 .botao:active {
   transform: scale(0.97);
 }
+/* Botões ímã: o GSAP escreve o transform a cada quadro; transição CSS de transform deixaria o movimento atrasado. */
+.ima {
+  transition-property: filter, box-shadow;
+}
 .botao.contorno {
   background: none;
   color: var(--c);
@@ -478,8 +482,8 @@ img {
 .selo {
   position: absolute;
   right: var(--margem);
-  top: 30%;
-  width: clamp(170px, 13vw, 280px);
+  top: 104px; /* na altura do nome, acima do título: não encosta na palavra digitada mais longa (medido de 1001 a 2560px) */
+  width: clamp(150px, 12vw, 260px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -769,7 +773,7 @@ img {
   background: var(--fundo);
   padding: clamp(28px, 2.6vw, 52px);
   overflow: hidden;
-  transition: border-color 0.3s, box-shadow 0.4s var(--suave), transform 0.4s var(--suave);
+  transition: border-color 0.3s, box-shadow 0.4s var(--suave); /* sem transform: quem move o cartão é o GSAP */
 }
 .bloco:hover {
   border-color: color-mix(in srgb, var(--azul) 40%, var(--divisoria));

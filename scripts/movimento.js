@@ -203,6 +203,8 @@
       ScrollTrigger.batch(blocos, {
         start: 'top 92%',
         onEnter: (lote) => gsap.to(lote, { y: 0, opacity: 1, rotateX: 0, stagger: 0.09, duration: 1.2, ease: 'expo.out', overwrite: true }),
+        // Chegando por baixo (link #contact, página recarregada no meio): os cartões aparecem ao subir também.
+        onEnterBack: (lote) => gsap.to(lote, { y: 0, opacity: 1, rotateX: 0, stagger: 0.05, duration: 0.8, ease: 'expo.out', overwrite: true }),
       });
       gsap.fromTo(
         '.retrato img',
