@@ -76,14 +76,28 @@
         </div>
       </section>
 
-      <!-- Palco: só o terminal, que digita fatos do site quando aparece na tela. Decorativo: o mesmo conteúdo está nas seções. -->
+      <!-- Palco: a janela de "app" cresce e se endireita enquanto a página rola (fica presa na tela no desktop).
+           Decorativa: o mesmo conteúdo está nas seções. -->
       <div class="palco" aria-hidden="true">
-        <div class="janela terminal-janela">
-          <div class="janela-barra">
-            <span class="pontos"><i></i><i></i><i></i></span>
-            <span class="janela-titulo">kerlon@portfolio: ~</span>
+        <div class="cena">
+          <div class="janela app">
+            <div class="janela-barra">
+              <span class="pontos"><i></i><i></i><i></i></span>
+              <span class="aba ativa">kerlon@portfolio: ~</span>
+              <span class="aba">bifrost.kerlonr.com.br</span>
+            </div>
+            <div class="app-corpo">
+              <div class="app-lateral">
+                <span class="app-rotulo" data-i18n="appProjetos">Projects</span>
+                <span class="app-item ativo"><i class="ic">B</i>Bifrost<small>ESP-NOW · LoRa · MQTT</small></span>
+                <span class="app-item"><i class="ic">A</i>Atlas<small>Raspberry Pi · Flutter</small></span>
+                <span class="app-item"><i class="ic">C7</i>Câmara 7<small>Godot · Pixel art</small></span>
+                <span class="app-rotulo" data-i18n="appLinks">Links</span>
+                <span class="app-item"><i class="ic">Ac</i>Acervo<small>acervo.kerlonr.com.br</small></span>
+              </div>
+              <pre class="terminal"><code id="terminal"></code><span class="terminal-cursor"></span></pre>
+            </div>
           </div>
-          <pre class="terminal"><code id="terminal"></code><span class="terminal-cursor"></span></pre>
         </div>
       </div>
 

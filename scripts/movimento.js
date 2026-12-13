@@ -139,15 +139,21 @@
       });
 
       // ---------- 4. Palco ----------
-      // O terminal sobe e assenta quando entra na tela (sem prender a página, sem 3D).
-      gsap.from('.palco .janela', {
-        y: 80,
-        opacity: 0,
-        scale: 0.96,
-        duration: 1.2,
-        ease: 'expo.out',
-        scrollTrigger: { trigger: '.palco', start: 'top 80%' },
-      });
+      const janela = $('.palco .janela');
+      if (desktop) {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: '.palco', start: 'top top', end: '+=110%', scrub: 1, pin: true, anticipatePin: 1 },
+        });
+        tl.fromTo(janela, { rotateX: 32, scale: 0.68, yPercent: 8 }, { rotateX: 0, scale: 1, yPercent: 0, ease: 'power2.out', duration: 1 })
+          .from('.app-item, .app-rotulo', { x: -24, opacity: 0, stagger: 0.04, duration: 0.4 }, 0.45)
+          .to({}, { duration: 0.35 }); // fica parada um instante antes de soltar
+      } else {
+        gsap.fromTo(
+          janela,
+          { rotateX: 22, scale: 0.9 },
+          { rotateX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.palco', start: 'top bottom', end: 'top 25%', scrub: true } },
+        );
+      }
 
       // ---------- 5. Frase grande ----------
       const manifesto = $('.manifesto');
