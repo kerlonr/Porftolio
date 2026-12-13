@@ -624,9 +624,9 @@ img {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center; /* título no meio do espaço livre, com respiro em cima e embaixo */
   gap: clamp(28px, 4vh, 56px);
-  padding-block: 120px clamp(32px, 6vh, 72px);
+  padding-block: clamp(120px, 16vh, 200px) clamp(24px, 4vh, 48px);
   transform-origin: 50% 100%;
 }
 .home-titulo {
@@ -664,10 +664,12 @@ img {
   animation: piscar 1s steps(1) infinite;
 }
 .home-base {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); /* botões à esquerda, convite para rolar no centro */
-  align-items: end;
-  gap: 32px clamp(32px, 5vw, 96px);
+  position: absolute; /* só o convite para rolar, centralizado na base do topo */
+  left: 0;
+  right: 0;
+  bottom: clamp(16px, 3vh, 36px);
+  display: flex;
+  justify-content: center;
 }
 .acoes {
   display: flex;
@@ -676,8 +678,6 @@ img {
 }
 /* Convite para rolar: um traço que desce sem parar. */
 .rolar {
-  grid-column: 2;
-  justify-self: center;
   display: inline-flex;
   align-items: center;
   gap: 14px;
@@ -1980,11 +1980,7 @@ main {
 /* Tablet e celular (<= 1000px): sem pinos; trilho vira pilha; mosaico em 2 colunas. */
 @media (max-width: 1000px) {
   .home-base {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
-  .rolar {
-    display: none;
+    display: none; /* sem o convite para rolar no celular */
   }
   .palco {
     padding-block: 0;
@@ -2048,11 +2044,8 @@ main {
     white-space: normal;
   }
   .home-conteudo {
-    padding-block: 96px 40px;
+    padding-block: 120px 56px;
     gap: 24px;
-  }
-  .home-conteudo {
-    justify-content: center;
   }
   /* neofetch no celular: só os fatos (o logo KR aparece na cena da impressão 3D). */
   .nf {
