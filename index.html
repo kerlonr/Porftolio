@@ -92,27 +92,27 @@
             <div class="categoria" style="--c: #0b6aa8">
               <h4>Frontend</h4>
               <ul class="chips">
-                <li tabindex="0" style="--i: 0" data-i18n-attr="data-dica:dicaHtml" data-dica="Semantic and accessible structuring of web pages applied in real projects.">HTML</li>
-                <li tabindex="0" style="--i: 1" data-i18n-attr="data-dica:dicaCss" data-dica="Responsive layouts, animations, and modern UI styling used in production interfaces.">CSS</li>
-                <li tabindex="0" style="--i: 2" data-i18n-attr="data-dica:dicaJs" data-dica="Interactive logic and dynamic behavior applied to real-world web applications.">JavaScript</li>
-                <li tabindex="0" style="--i: 3" data-i18n-attr="data-dica:dicaFigma" data-dica="UI/UX prototyping focused on usability and clear visual communication.">Figma</li>
+                <li style="--i: 0" data-i18n-attr="data-dica:dicaHtml" data-dica="Semantic and accessible structuring of web pages applied in real projects.">HTML</li>
+                <li style="--i: 1" data-i18n-attr="data-dica:dicaCss" data-dica="Responsive layouts, animations, and modern UI styling used in production interfaces.">CSS</li>
+                <li style="--i: 2" data-i18n-attr="data-dica:dicaJs" data-dica="Interactive logic and dynamic behavior applied to real-world web applications.">JavaScript</li>
+                <li style="--i: 3" data-i18n-attr="data-dica:dicaFigma" data-dica="UI/UX prototyping focused on usability and clear visual communication.">Figma</li>
               </ul>
             </div>
             <div class="categoria" style="--c: #8a2be2">
               <h4 data-i18n="catProgramacao">Programming &amp; Systems</h4>
               <ul class="chips">
-                <li tabindex="0" style="--i: 4" data-i18n-attr="data-dica:dicaCpp" data-dica="Performance-oriented programming applied to embedded and automation systems.">C++</li>
-                <li tabindex="0" style="--i: 5" data-i18n-attr="data-dica:dicaArduino" data-dica="Rapid prototyping and automation using sensors and actuators in practical projects.">Arduino</li>
-                <li tabindex="0" style="--i: 6" data-i18n-attr="data-dica:dicaEsp32" data-dica="IoT development with wireless communication, including ESP-NOW and Wi-Fi.">ESP32</li>
-                <li tabindex="0" style="--i: 7" data-i18n-attr="data-dica:dicaRasp" data-dica="Embedded computing applied to system automation and service integration.">Raspberry Pi</li>
+                <li style="--i: 4" data-i18n-attr="data-dica:dicaCpp" data-dica="Performance-oriented programming applied to embedded and automation systems.">C++</li>
+                <li style="--i: 5" data-i18n-attr="data-dica:dicaArduino" data-dica="Rapid prototyping and automation using sensors and actuators in practical projects.">Arduino</li>
+                <li style="--i: 6" data-i18n-attr="data-dica:dicaEsp32" data-dica="IoT development with wireless communication, including ESP-NOW and Wi-Fi.">ESP32</li>
+                <li style="--i: 7" data-i18n-attr="data-dica:dicaRasp" data-dica="Embedded computing applied to system automation and service integration.">Raspberry Pi</li>
               </ul>
             </div>
             <div class="categoria" style="--c: #c2185b">
               <h4 data-i18n="catHardware">Hardware &amp; Making</h4>
               <ul class="chips">
-                <li tabindex="0" style="--i: 8" data-i18n-attr="data-dica:dica3d" data-dica="Design and production of functional parts for real automation and IoT solutions." data-i18n="imp3d">3D Printing</li>
-                <li tabindex="0" style="--i: 9" data-i18n-attr="data-dica:dicaFusion" data-dica="Technical 3D modeling focused on mechanical and functional components.">Fusion360</li>
-                <li tabindex="0" style="--i: 10" data-i18n-attr="data-dica:dicaRobotica" data-dica="Integration of sensors, actuators, and control logic in applied automation systems." data-i18n="robotica">Robotics</li>
+                <li style="--i: 8" data-i18n-attr="data-dica:dica3d" data-dica="Design and production of functional parts for real automation and IoT solutions." data-i18n="imp3d">3D Printing</li>
+                <li style="--i: 9" data-i18n-attr="data-dica:dicaFusion" data-dica="Technical 3D modeling focused on mechanical and functional components.">Fusion360</li>
+                <li style="--i: 10" data-i18n-attr="data-dica:dicaRobotica" data-dica="Integration of sensors, actuators, and control logic in applied automation systems." data-i18n="robotica">Robotics</li>
               </ul>
             </div>
           </div>
@@ -212,21 +212,57 @@
           <p data-i18n="contatoSub">Feel free to reach out! Whether you have a question, an idea, or just want to connect, I'd love to hear from you.</p>
         </header>
 
-        <!-- O formulário é enviado pelo FormSubmit direto para o meu e-mail (sem servidor próprio). -->
-        <form class="contato revelar" action="https://formsubmit.co/kerlon.ribeiro1227@gmail.com" method="POST">
-          <label>
-            <span data-i18n="nome">Name</span>
-            <input required type="text" name="name" placeholder="Enter your name" data-i18n-attr="placeholder:nomePh" autocomplete="name" />
-          </label>
-          <label>
-            <span data-i18n="email">Email</span>
-            <input required type="email" name="email" placeholder="Enter your email" data-i18n-attr="placeholder:emailPh" autocomplete="email" />
-          </label>
-          <label class="inteiro">
-            <span data-i18n="mensagem">Message</span>
-            <textarea required name="message" rows="6" placeholder="Enter your message" data-i18n-attr="placeholder:mensagemPh"></textarea>
-          </label>
-          <button type="submit" class="botao grande" data-i18n="enviar">Send message</button>
+        <!-- Enviado pelo FormSubmit direto para o meu e-mail (sem servidor próprio). Com JS: validação, estados e envio sem sair da página. -->
+        <form class="contato revelar" id="form-contato" action="https://formsubmit.co/kerlon.ribeiro1227@gmail.com" method="POST">
+          <div class="campo">
+            <label for="campo-nome" data-i18n="nome">Name</label>
+            <input id="campo-nome" required type="text" name="name" placeholder="Enter your name" data-i18n-attr="placeholder:nomePh" autocomplete="name" aria-describedby="erro-nome" />
+            <p class="erro" id="erro-nome" hidden data-i18n="erroNome">Enter your name (at least 2 letters).</p>
+          </div>
+          <div class="campo">
+            <label for="campo-email" data-i18n="email">Email</label>
+            <input id="campo-email" required type="email" name="email" placeholder="Enter your email" data-i18n-attr="placeholder:emailPh" autocomplete="email" aria-describedby="erro-email" />
+            <p class="erro" id="erro-email" hidden data-i18n="erroEmail">Enter a valid email, like name@example.com.</p>
+          </div>
+          <div class="campo inteiro">
+            <label for="campo-mensagem" data-i18n="mensagem">Message</label>
+            <textarea id="campo-mensagem" required name="message" rows="6" placeholder="Enter your message" data-i18n-attr="placeholder:mensagemPh" aria-describedby="erro-mensagem"></textarea>
+            <p class="erro" id="erro-mensagem" hidden data-i18n="erroMensagem">Write at least 10 characters so I understand what you need.</p>
+          </div>
+          <!-- Isca contra robôs: pessoas não veem nem preenchem; o FormSubmit descarta o envio se vier preenchido. -->
+          <div class="isca" aria-hidden="true">
+            <label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <div class="resultado falha inteiro" id="resultado-erro" role="alert" hidden>
+            <p data-i18n="erroEnvio">The message was not sent, but what you wrote is still here. Check your connection and try again.</p>
+            <p id="erro-simples" hidden data-i18n="erroEnvio2">It is still failing. You can send it with the basic form: it opens the page of FormSubmit, the service that delivers the message, and your text goes with it.</p>
+            <button type="button" class="botao contorno" id="enviar-simples" hidden data-i18n="enviarSimples">Send with the basic form</button>
+          </div>
+          <div class="envio inteiro">
+            <button type="submit" class="botao grande enviar" data-estado="pronto">
+              <span class="rot rot-pronto" data-i18n="enviar">Send message</span>
+              <span class="rot rot-enviando">
+                <svg class="giro" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
+                <span data-i18n="enviando">Sending…</span>
+              </span>
+              <span class="rot rot-ok">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <span data-i18n="enviado">Sent</span>
+              </span>
+              <span class="rot rot-repetir" data-i18n="tentarDeNovo">Try again</span>
+            </button>
+            <!-- CONFIRMAR com o dono: a promessa de uso do e-mail. O FormSubmit é quem processa o envio. -->
+            <p class="privacidade" data-i18n="privacidade">I use your name and email only to answer this message. The form is processed by FormSubmit.</p>
+          </div>
+          <div class="resultado inteiro" id="resultado-ok" role="status" tabindex="-1" hidden>
+            <h3 data-i18n="okTitulo">Message sent</h3>
+            <p data-i18n="okTexto">It went straight to my email. While you wait, take a look at the projects or the curriculum.</p>
+            <div class="acoes">
+              <a class="botao" href="#projects" data-i18n="verProjetos">See projects</a>
+              <a class="botao contorno" href="assets/files/Curriculum.pdf" download="Kerlon-Ribeiro.pdf" data-i18n="curriculo">Curriculum</a>
+              <button type="button" class="botao contorno" id="enviar-outra" data-i18n="enviarOutra">Send another</button>
+            </div>
+          </div>
         </form>
       </section>
     </main>

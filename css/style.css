@@ -42,6 +42,7 @@
   --roxo-hover: #7522c4;
   --roxo-2: #5b3df0; /* segunda cor dos degradês */
   --rosa: #e0338a; /* ponta do degradê do título (texto grande) */
+  --erro: #b3261e; /* erro de formulário; 6.5:1 sobre branco */
   --sobre-cor: #fff; /* texto sobre botão colorido */
   --c: var(--roxo); /* cor do bloco atual; projetos e categorias trocam */
   --c2: var(--roxo-2);
@@ -73,6 +74,10 @@ body {
 
 html::-webkit-scrollbar {
   display: none; /* sem barra de rolagem visível (Chrome, Edge, Safari) */
+}
+
+[hidden] {
+  display: none !important; /* vale mesmo em elementos com display próprio (botão, grade) */
 }
 
 a {
@@ -155,11 +160,10 @@ img {
   color: var(--texto-2);
 }
 .chips li[data-dica] {
-  cursor: help;
+  cursor: default;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent);
 }
-.chips li[data-dica]:hover,
-.chips li[data-dica]:focus-visible {
+.chips li[data-dica]:hover {
   color: var(--c);
   box-shadow: inset 0 0 0 1px var(--c);
 }
@@ -182,10 +186,12 @@ img {
   z-index: 5;
   display: none; /* escondida fora do layout; senão alarga a página no celular */
 }
-.chips li[data-dica]:hover::after,
-.chips li[data-dica]:focus-visible::after {
-  display: block;
-  transform: translate(-50%, 0);
+/* Dica só com mouse: no celular não existe "passar por cima" e ela vazaria da tela. */
+@media (hover: hover) and (pointer: fine) {
+  .chips li[data-dica]:hover::after {
+    display: block;
+    transform: translate(-50%, 0);
+  }
 }
 
 /* ========== 3. Barra do topo ========== */
@@ -589,9 +595,12 @@ img {
   border-radius: 28px;
   padding: clamp(24px, 3.4vw, 40px);
 }
-.contato label {
+.campo {
   display: grid;
+  align-content: start;
   gap: 8px;
+}
+.campo label {
   font-size: 14px;
   font-weight: 600;
   color: var(--texto-2);
@@ -621,6 +630,93 @@ img {
   outline: 2px solid var(--roxo);
   outline-offset: 1px;
   border-color: var(--roxo);
+}
+/* Erro ao lado do campo, com texto (nunca só cor). O que foi digitado fica. */
+.erro {
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--erro);
+}
+.contato [aria-invalid='true'] {
+  border-color: var(--erro);
+}
+/* Isca anti-robô: fora da tela, sem ocupar espaço. */
+.isca {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.envio {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.privacidade {
+  max-width: 60ch;
+  font-size: 16px;
+  color: var(--secundario);
+}
+/* Botão de envio: os quatro rótulos ocupam a mesma célula; o botão não muda de tamanho. */
+.enviar {
+  display: inline-grid;
+  position: relative;
+}
+.enviar .rot {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+  visibility: hidden; /* o rótulo inativo não é lido por leitor de tela */
+  transform: translateY(4px);
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0s linear 0.2s;
+}
+.enviar[data-estado='pronto'] .rot-pronto,
+.enviar[data-estado='enviando'] .rot-enviando,
+.enviar[data-estado='ok'] .rot-ok,
+.enviar[data-estado='repetir'] .rot-repetir {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.enviar:disabled {
+  cursor: default;
+}
+.giro {
+  animation: giro 0.8s linear infinite;
+}
+.resultado {
+  padding-block: 24px;
+  border-top: 1px solid var(--divisoria);
+}
+.resultado h3 {
+  font-size: 22px;
+  letter-spacing: -0.015em;
+}
+.resultado p {
+  max-width: 60ch;
+  margin-top: 8px;
+  color: var(--texto-2);
+}
+.resultado .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.resultado.falha {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding-block: 16px;
+}
+.resultado.falha p {
+  margin-top: 0;
+  color: var(--erro);
 }
 .contato .botao {
   justify-self: start;
@@ -668,6 +764,11 @@ img {
 @keyframes progresso {
   to {
     transform: scaleX(1);
+  }
+}
+@keyframes giro {
+  to {
+    transform: rotate(360deg);
   }
 }
 @keyframes piscar {

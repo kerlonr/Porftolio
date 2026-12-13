@@ -162,6 +162,90 @@ if (!poucoMovimento && matchMedia('(hover: hover) and (pointer: fine)').matches)
   });
 }
 
+// ---------- 5. Formulário de contato ----------
+// Validação ao sair do campo, erro específico ao lado, nada apagado, botão que vira spinner e check.
+// Sem JavaScript o envio normal (action + POST) continua valendo.
+const form = document.getElementById('form-contato');
+const botaoEnviar = form.querySelector('.enviar');
+const painelOk = document.getElementById('resultado-ok');
+const painelErro = document.getElementById('resultado-erro');
+let falhasSeguidas = 0;
+
+const REGRAS = {
+  name: (v) => v.trim().length >= 2,
+  email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
+  message: (v) => v.trim().length >= 10,
+};
+const campos = [...form.querySelectorAll('input[name], textarea[name]')].filter((c) => REGRAS[c.name]);
+
+function validar(campo) {
+  const ok = REGRAS[campo.name](campo.value);
+  campo.setAttribute('aria-invalid', ok ? 'false' : 'true');
+  document.getElementById(campo.getAttribute('aria-describedby')).hidden = ok;
+  return ok;
+}
+campos.forEach((campo) => {
+  campo.addEventListener('blur', () => validar(campo));
+  // depois de um erro, some assim que a pessoa corrige (sem esperar sair do campo)
+  campo.addEventListener('input', () => campo.getAttribute('aria-invalid') === 'true' && validar(campo));
+});
+
+function estadoBotao(estado) {
+  botaoEnviar.dataset.estado = estado;
+  botaoEnviar.disabled = estado === 'enviando' || estado === 'ok'; // sem clique duplo
+}
+
+form.noValidate = true; // as mensagens são nossas; sem JS vale a validação do navegador
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (botaoEnviar.disabled) return; // já enviando (ou enviado): ignora Enter e cliques repetidos
+  painelErro.hidden = true;
+  document.getElementById('erro-simples').hidden = true;
+  document.getElementById('enviar-simples').hidden = true;
+  if (form.elements._honey.value) return; // robô: finge que enviou e descarta
+  const invalidos = campos.filter((c) => !validar(c));
+  if (invalidos.length) return invalidos[0].focus();
+
+  estadoBotao('enviando');
+  try {
+    // endpoint AJAX do FormSubmit (mesmo serviço e mesmo destino do action)
+    const resposta = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: new FormData(form),
+    });
+    const dados = await resposta.json();
+    if (!resposta.ok || String(dados.success) !== 'true') throw new Error('envio recusado');
+    falhasSeguidas = 0;
+    estadoBotao('ok');
+    form.reset();
+    campos.forEach((c) => c.setAttribute('aria-invalid', 'false'));
+    painelOk.hidden = false;
+    painelOk.focus();
+  } catch {
+    falhasSeguidas += 1;
+    estadoBotao('repetir');
+    painelErro.hidden = false;
+    // Segunda falha seguida: oferece o envio normal do formulário (como era antes), com aviso e por escolha da pessoa.
+    if (falhasSeguidas >= 2) {
+      document.getElementById('erro-simples').hidden = false;
+      document.getElementById('enviar-simples').hidden = false;
+    }
+  }
+});
+
+// Envio normal (sem AJAX): abre a página do FormSubmit. Só acontece se a pessoa clicar.
+document.getElementById('enviar-simples').addEventListener('click', () => {
+  HTMLFormElement.prototype.submit.call(form);
+});
+
+document.getElementById('enviar-outra').addEventListener('click', () => {
+  painelOk.hidden = true;
+  estadoBotao('pronto');
+  form.elements.name.focus();
+});
+
 // ---------- Seção ativa no menu ----------
 // O link da seção que está na tela ganha aria-current="location" (o CSS desenha o sublinhado).
 const linksMenu = [...document.querySelectorAll('.barra nav a[href^="#"]')];
