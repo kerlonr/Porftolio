@@ -87,8 +87,6 @@ const TEXTOS = {
     bifrostAlt: 'Página inicial do site da Bifrost: One Bridge, Infinite Possibilities',
     atlasAlt: 'Página inicial do site do projeto Atlas, com o logotipo de dois olhos do robô',
     camaraAlt: 'Tela de título do Câmara 7: usina em pixel art à noite sob o logotipo do jogo',
-    appProjetos: 'Projetos',
-    appLinks: 'Links',
     stack: 'Tecnologias que uso',
     rolar: 'Role',
     pular: 'Pular para o conteúdo',

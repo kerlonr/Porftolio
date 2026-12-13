@@ -101,11 +101,13 @@ function reiniciarDigitacao() {
 // Digita as linhas de TERMINAL (scripts/textos.js) uma vez; comandos letra a letra, respostas de uma vez.
 const terminal = document.getElementById('terminal');
 let temporizadorTerminal = null;
+let terminalVisto = false; // só começa a digitar quando o terminal aparece na tela
 
 function reiniciarTerminal() {
   clearTimeout(temporizadorTerminal);
   const linhas = TERMINAL[idioma];
   terminal.textContent = '';
+  if (!terminalVisto && !poucoMovimento) return;
   const html = (l) => (l.startsWith('$ ') ? `<span class="t-prompt">$</span> ${l.slice(2)}` : `<span class="t-saida">${l}</span>`);
   if (poucoMovimento) {
     terminal.innerHTML = linhas.map(html).join('\n');
@@ -128,8 +130,14 @@ function reiniciarTerminal() {
     letra = 0;
     if (linha < linhas.length) temporizadorTerminal = setTimeout(passo, atual.startsWith('$ ') ? 260 : 520);
   }
-  temporizadorTerminal = setTimeout(passo, 900);
+  temporizadorTerminal = setTimeout(passo, 500);
 }
+new IntersectionObserver((entradas, obs) => {
+  if (!entradas[0].isIntersecting) return;
+  terminalVisto = true;
+  obs.disconnect();
+  reiniciarTerminal();
+}, { threshold: 0.35 }).observe(terminal);
 
 aplicarIdioma(idioma); // também inicia a digitação
 
