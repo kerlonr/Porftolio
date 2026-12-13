@@ -96,10 +96,11 @@ img {
   border-radius: 6px;
 }
 
+/* Desktop primeiro: coluna larga (1280px); o celular é a adaptação, nas regras @media do fim do arquivo. */
 .conteudo {
-  max-width: 1080px;
+  max-width: 1280px;
   margin-inline: auto;
-  padding-inline: 16px;
+  padding-inline: clamp(16px, 4vw, 48px);
 }
 
 /* ========== 2. Componentes ========== */
@@ -318,19 +319,32 @@ img {
 /* ========== 4. Home ========== */
 
 .home {
-  text-align: center;
-  padding-block: clamp(40px, 11vw, 128px) clamp(40px, 8vw, 96px);
+  /* Desktop: texto à esquerda, foto grande à direita, ocupando a primeira tela inteira. */
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  column-gap: clamp(32px, 5vw, 80px);
+  min-height: min(780px, calc(100vh - 56px));
+  padding-block: 56px 72px;
+}
+.home > :not(.foto) {
+  grid-column: 1;
 }
 .foto {
-  width: 120px;
-  height: 120px;
-  margin: 0 auto 28px;
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: center;
+  justify-self: end;
+  width: min(100%, 400px);
+  height: auto;
+  aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
   animation: surgir 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .home h1 {
-  font-size: clamp(36px, 7.4vw, 88px);
+  font-size: clamp(40px, 5.6vw, 84px);
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.05;
@@ -357,19 +371,18 @@ img {
   animation: piscar 1s steps(1) infinite;
 }
 .lead {
-  max-width: 34em;
-  margin: 22px auto 0;
-  font-size: clamp(18px, 2.1vw, 22px);
+  max-width: 30em;
+  margin: 24px 0 0;
+  font-size: clamp(18px, 1.7vw, 22px);
   line-height: 1.42;
   color: var(--secundario);
   animation: surgir 0.9s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .home .acoes {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 34px;
+  margin-top: 36px;
   animation: surgir 0.9s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
@@ -379,7 +392,11 @@ img {
   padding-top: clamp(48px, 10vw, 120px);
 }
 .titulo-secao {
-  margin-bottom: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  align-items: end;
+  column-gap: 64px;
+  margin-bottom: 48px;
 }
 .titulo-secao h2 {
   font-size: clamp(40px, 6vw, 72px);
@@ -388,9 +405,9 @@ img {
   line-height: 1.02;
 }
 .titulo-secao p {
-  max-width: 40em;
-  margin-top: 12px;
-  font-size: clamp(17px, 1.9vw, 21px);
+  max-width: 34em;
+  padding-bottom: 8px;
+  font-size: clamp(17px, 1.5vw, 21px);
   color: var(--secundario);
 }
 
@@ -439,11 +456,18 @@ img {
 /* --- Projects --- */
 .projeto {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: clamp(24px, 4vw, 56px);
+  grid-template-columns: 1.3fr 1fr;
+  gap: clamp(24px, 5vw, 80px);
   align-items: center;
-  padding-block: 40px;
+  padding-block: 56px;
   border-top: 1px solid var(--divisoria);
+}
+/* Projetos pares espelhados (tela à direita): ritmo de ziguezague no desktop. */
+.projeto:nth-of-type(even) {
+  grid-template-columns: 1fr 1.3fr;
+}
+.projeto:nth-of-type(even) .tela {
+  order: 2;
 }
 /* "Tela" com a prévia ao vivo do site; o JS ajusta a escala do iframe (--escala). */
 .tela {
@@ -587,6 +611,23 @@ img {
 }
 
 /* --- Contact --- */
+/* Desktop: título e texto à esquerda (fixos ao rolar), formulário à direita. */
+#contact {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+#contact .titulo-secao {
+  display: block;
+  position: sticky;
+  top: 96px;
+  margin-bottom: 0;
+}
+#contact .titulo-secao p {
+  margin-top: 16px;
+  padding-bottom: 0;
+}
 .contato {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -804,6 +845,9 @@ img {
     translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
     transform var(--duracao-carta, 0.6s) cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+.js .projeto:nth-of-type(even).revelar:not(.visivel) .tela {
+  translate: 32px 0;
+}
 .js .projeto.revelar.visivel .tela {
   translate: 0 0;
 }
@@ -831,10 +875,54 @@ img {
   }
 }
 
+@media (max-width: 1000px) {
+  /* Tablet e celular: hero centralizado em coluna única, contato empilhado. */
+  .home {
+    display: block;
+    min-height: 0;
+    text-align: center;
+    padding-block: clamp(40px, 11vw, 96px) clamp(40px, 8vw, 80px);
+  }
+  .foto {
+    width: 120px;
+    margin: 0 auto 28px;
+  }
+  .lead {
+    margin-inline: auto;
+  }
+  .home .acoes {
+    justify-content: center;
+  }
+  .home h1 {
+    font-size: clamp(36px, 8.6vw, 72px);
+  }
+  .titulo-secao {
+    display: block;
+    margin-bottom: 40px;
+  }
+  .titulo-secao p {
+    margin-top: 12px;
+    padding-bottom: 0;
+  }
+  #contact {
+    display: block;
+  }
+  #contact .titulo-secao {
+    position: static;
+    margin-bottom: 40px;
+  }
+}
 @media (max-width: 860px) {
   .sobre,
-  .projeto {
+  .projeto,
+  .projeto:nth-of-type(even) {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .projeto:nth-of-type(even) .tela {
+    order: 0;
+  }
+  .js .projeto:nth-of-type(even).revelar:not(.visivel) .tela {
+    translate: -32px 0;
   }
   .acervo {
     flex-direction: column;
