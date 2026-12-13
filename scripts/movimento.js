@@ -362,13 +362,13 @@
                 ? { trigger: vitrine, start: 'top 85%', end: 'top top', scrub: true }
                 : { trigger: p, containerAnimation: corrida, start: 'left right', end: 'left 25%', scrub: true },
             });
-            gsap.fromTo(img, { xPercent: -6, scale: 1.35 }, {
-              xPercent: 6,
-              scale: 1.08,
+            // Zoom leve que assenta em 1:1 junto com o recorte: com o projeto na tela, a imagem aparece inteira (nada cortado).
+            gsap.fromTo(img, { scale: 1.12 }, {
+              scale: 1,
               ease: 'none',
               scrollTrigger: primeiro
-                ? { trigger: vitrine, start: 'top bottom', end: () => `+=${innerHeight + distancia() * 0.4}`, scrub: true }
-                : { trigger: p, containerAnimation: corrida, start: 'left right', end: 'right left', scrub: true },
+                ? { trigger: vitrine, start: 'top 85%', end: 'top top', scrub: true }
+                : { trigger: p, containerAnimation: corrida, start: 'left right', end: 'left 25%', scrub: true },
             });
           }
           const letras = $$('.letra', p);
