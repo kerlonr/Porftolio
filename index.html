@@ -13,6 +13,8 @@
     <!-- Fonte servida pelo próprio site (mais rápido que o Google Fonts). -->
     <link rel="preload" href="assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/style.css" />
+    <!-- Marca "tem JS" antes de pintar: o menu do celular já nasce fechado (sem piscar aberto). -->
+    <script>document.documentElement.classList.add('js');</script>
   </head>
 
   <!--
@@ -28,10 +30,12 @@
     <header class="barra">
       <div class="conteudo linha">
         <a class="marca" href="#home" data-i18n-attr="aria-label:voltarTopo" aria-label="Kerlon Ribeiro, back to top">
-          <img src="assets/svg/profile-192.webp" alt="" width="36" height="36" />
+          <img src="assets/svg/profile-192.webp" alt="" width="32" height="32" />
           <span>Kerlon Ribeiro</span>
         </a>
-        <nav aria-label="Menu">
+        <!-- Celular: o menu vira um painel que abre por este botão (com JS; sem JS o menu fica sempre à vista). -->
+        <button type="button" class="menu-botao" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
+        <nav id="menu" aria-label="Menu">
           <a href="#about" data-i18n="menuSobre">About</a>
           <a href="#projects" data-i18n="menuProjetos">Projects</a>
           <a href="#contact" data-i18n="menuContato">Contact</a>

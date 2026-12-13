@@ -270,7 +270,7 @@ img {
   padding: 12px clamp(8px, 1.5vw, 24px) 0;
 }
 .barra.rolou .linha {
-  height: 68px;
+  height: 58px;
   border-radius: 18px;
   /* Vidro: fundo translúcido (0.72: texto do menu passa de 4.5:1 mesmo sobre o título preto), desfoque leve
      e um fio de luz no alto. No Chrome o main.js soma a refração nas bordas (--refracao). */
@@ -319,27 +319,28 @@ img {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 84px;
+  gap: 16px;
+  height: 72px;
 }
 .marca {
   display: flex;
   align-items: center;
   gap: 10px;
   font-weight: 700;
-  font-size: 19px;
+  font-size: 17px;
   letter-spacing: -0.02em;
 }
 .marca img {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   object-fit: cover;
 }
 .barra nav {
   display: flex;
   align-items: center;
-  gap: clamp(18px, 2.4vw, 40px);
-  font-size: 16px;
+  gap: clamp(16px, 2vw, 32px);
+  font-size: 15px;
   font-weight: 500;
   color: var(--texto-2);
 }
@@ -406,6 +407,115 @@ img {
   content: '';
   position: absolute;
   inset: -10px -6px;
+}
+
+/* Botão do menu (só no celular, com JS): duas linhas que viram um X. */
+.menu-botao {
+  display: none;
+  place-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--texto);
+  cursor: pointer;
+}
+.menu-botao i {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.35s var(--suave);
+}
+.menu-botao[aria-expanded='true'] i:first-child {
+  transform: translateY(3.5px) rotate(45deg);
+}
+.menu-botao[aria-expanded='true'] i:last-child {
+  transform: translateY(-3.5px) rotate(-45deg);
+}
+.barra.sobre-escuro .menu-botao {
+  color: #fff;
+}
+@media (max-width: 760px) {
+  .linha {
+    height: 64px;
+  }
+  .barra.rolou .linha {
+    height: 56px;
+  }
+  .js .menu-botao {
+    display: grid;
+  }
+  /* O menu vira um painel de vidro que desce da barra. */
+  .js .barra nav {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 12px;
+    right: 12px;
+    display: grid;
+    gap: 2px;
+    padding: 10px;
+    border-radius: 20px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--texto);
+    background: rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      0 0 0 1px rgb(10 22 51 / 0.08),
+      0 24px 50px -20px rgb(10 22 51 / 0.4);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.98);
+    transform-origin: 50% 0;
+    transition: opacity 0.2s, transform 0.3s var(--suave), visibility 0s 0.3s;
+  }
+  .js .barra.menu-aberto nav {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.2s, transform 0.3s var(--suave);
+  }
+  .js .barra nav a:not(.botao) {
+    min-height: 52px;
+    padding-inline: 14px;
+    border-radius: 12px;
+  }
+  .js .barra nav a:not(.botao)::after {
+    display: none;
+  }
+  .js .barra nav a[aria-current='location'] {
+    background: var(--lavagem);
+    color: var(--azul-hover);
+  }
+  .js .barra nav .idioma {
+    justify-self: start;
+    margin: 8px 14px 4px;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  .js .barra nav .botao {
+    display: flex;
+    justify-content: center;
+    min-height: 48px;
+    margin-top: 6px;
+    font-size: 16px;
+  }
+  .js .barra.sobre-escuro nav {
+    color: #e7ebf5;
+    background: rgb(10 14 28 / 0.9);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 50px -20px rgb(0 0 0 / 0.6);
+  }
+  .js .barra.sobre-escuro nav a[aria-current='location'] {
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+  }
 }
 
 /* Barra de progresso da rolagem (só em navegadores com animation-timeline). */
@@ -731,6 +841,69 @@ img {
 .t-saida {
   color: #94a3b8;
 }
+/* neofetch: arte à esquerda, fatos à direita; cada linha acende ao "chegar" (main.js). */
+.nf {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: clamp(24px, 3.5vw, 64px);
+  align-items: start;
+  margin-block: 0.9em 0.4em;
+}
+.nf-arte,
+.nf-info {
+  display: grid;
+}
+.nf-l {
+  min-height: 1.75em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s, transform 0.35s var(--suave);
+}
+.nf-l.on {
+  opacity: 1;
+  transform: none;
+}
+.nf-arte {
+  color: #60a5fa;
+  line-height: 1.1;
+}
+.nf-arte .nf-l {
+  min-height: 1.1em;
+}
+.nf-usuario {
+  color: #60a5fa;
+  font-weight: 700;
+}
+.nf-host {
+  color: #22d3ee;
+  font-weight: 700;
+}
+.nf-traco {
+  color: #475569;
+}
+.nf-rotulo {
+  color: #60a5fa;
+  font-weight: 700;
+}
+/* Rótulo numa coluna fixa: se o valor quebrar linha, continua alinhado à direita do rótulo. */
+.nf-campo {
+  display: grid;
+  grid-template-columns: var(--rotulo) minmax(0, 1fr);
+}
+.nf-cores {
+  display: flex;
+  gap: 0;
+}
+.nf-cores i {
+  width: 2.4ch;
+  height: 1.1em;
+}
+.nf-cores i:nth-child(1) { background: #2563eb; }
+.nf-cores i:nth-child(2) { background: #8b9dff; }
+.nf-cores i:nth-child(3) { background: #22d3ee; }
+.nf-cores i:nth-child(4) { background: #f59e0b; }
+.nf-cores i:nth-child(5) { background: #e2e8f0; }
+.nf-cores i:nth-child(6) { background: #475569; }
 .terminal-cursor {
   display: inline-block;
   width: 9px;
@@ -1640,8 +1813,39 @@ img {
 }
 @media (max-width: 640px) {
   :root {
-    --titulo-gigante: 12vw; /* a palavra mais longa ("an IoT Developer") cabe numa linha até 320px (medido) */
+    --titulo-gigante: 15.5vw; /* maior no celular: a palavra digitada pode ocupar 2 linhas (altura fixa, nada pula) */
     --titulo-secao: 15vw;
+  }
+  .linha-digitada {
+    height: 1.9em;
+    white-space: normal;
+  }
+  .home-conteudo {
+    padding-block: 96px 40px;
+    gap: 24px;
+  }
+  .home-quem {
+    margin-bottom: 0;
+  }
+  .home-conteudo {
+    justify-content: center;
+  }
+  .lead {
+    font-size: 18px;
+  }
+  /* neofetch no celular: arte em cima, fatos embaixo. */
+  .nf {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1em;
+  }
+  .palco .terminal {
+    font-size: 12px;
+  }
+  .nf-campo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nf-campo .nf-rotulo {
+    margin-top: 0.4em;
   }
   .habilidade {
     grid-column: 1 / -1;
@@ -1651,27 +1855,24 @@ img {
   }
 }
 @media (max-width: 560px) {
-  .marca span {
-    display: none; /* no celular fica só a foto, para o menu caber */
+  /* Sem JS (menu sempre à vista): fica só a foto, para o menu caber. */
+  html:not(.js) .marca span {
+    display: none;
   }
-  .barra nav {
+  html:not(.js) .barra nav {
     gap: 14px;
   }
 }
 @media (max-width: 440px) {
   /* Menu não cabe inteiro: sai o "Currículo" da barra (continua no topo da página), e o Contato fica sempre à vista. */
-  .barra .botao {
+  html:not(.js) .barra .botao {
     display: none;
   }
-  .barra nav {
+  html:not(.js) .barra nav {
     gap: 6px;
     font-size: 14px;
   }
-  .idioma {
+  html:not(.js) .idioma {
     padding: 4px 7px;
-  }
-  .marca img {
-    width: 32px;
-    height: 32px;
   }
 }

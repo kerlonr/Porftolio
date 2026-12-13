@@ -114,7 +114,7 @@
         ultimoY = y;
         subida = d < 0 ? subida - d : 0;
         if (y < 240) barra.classList.remove('escondida');
-        else if (d > 2 && !barra.contains(document.activeElement)) barra.classList.add('escondida');
+        else if (d > 2 && !barra.contains(document.activeElement) && !barra.classList.contains('menu-aberto')) barra.classList.add('escondida');
         else if (subida > 60) barra.classList.remove('escondida');
       };
       addEventListener('scroll', aoRolar, { passive: true });
@@ -139,20 +139,30 @@
       });
 
       // ---------- 4. Palco ----------
+      // A janela começa a se endireitar assim que aparece por baixo (não espera chegar ao topo);
+      // no desktop ela fica presa um instante já reta, enquanto a lista lateral entra.
       const janela = $('.palco .janela');
+      gsap.fromTo(
+        janela,
+        { rotateX: desktop ? 34 : 22, scale: desktop ? 0.7 : 0.9, yPercent: desktop ? 6 : 0 },
+        {
+          rotateX: 0,
+          scale: 1,
+          yPercent: 0,
+          ease: 'power1.out',
+          scrollTrigger: { trigger: '.palco', start: 'top bottom', end: desktop ? 'top top' : 'top 25%', scrub: desktop ? 0.6 : true },
+        },
+      );
       if (desktop) {
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: '.palco', start: 'top top', end: '+=110%', scrub: 1, pin: true, anticipatePin: 1 },
+        ScrollTrigger.create({ trigger: '.palco', start: 'top top', end: '+=45%', pin: true, anticipatePin: 1 });
+        gsap.from('.app-item, .app-rotulo', {
+          x: -24,
+          opacity: 0,
+          stagger: 0.05,
+          duration: 0.7,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: '.palco', start: 'top 35%' },
         });
-        tl.fromTo(janela, { rotateX: 32, scale: 0.68, yPercent: 8 }, { rotateX: 0, scale: 1, yPercent: 0, ease: 'power2.out', duration: 1 })
-          .from('.app-item, .app-rotulo', { x: -24, opacity: 0, stagger: 0.04, duration: 0.4 }, 0.45)
-          .to({}, { duration: 0.35 }); // fica parada um instante antes de soltar
-      } else {
-        gsap.fromTo(
-          janela,
-          { rotateX: 22, scale: 0.9 },
-          { rotateX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.palco', start: 'top bottom', end: 'top 25%', scrub: true } },
-        );
       }
 
       // ---------- 5. Frase grande ----------

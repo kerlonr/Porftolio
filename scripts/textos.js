@@ -116,32 +116,34 @@ const PALAVRAS = {
   pt: ['Kerlon', 'um Inovador', 'Dev de IoT', 'Maker 3D'],
 };
 
-// Linhas do terminal do topo: só fatos que já estão no site. '$ ' marca comando; o resto é a resposta.
-const TERMINAL = {
-  en: [
-    '$ whoami',
-    'Kerlon Ribeiro · IoT and automation',
-    '$ ls ~/projects',
-    'bifrost/   atlas/   camara-7/',
-    '$ cat bifrost/README',
-    'sensors (ESP-NOW, LoRa, MQTT) → gateways → Raspberry Pi',
-    '$ cat atlas/README',
-    'robot: body, face and controller (Flutter over Bluetooth)',
-    '$ ./camara-7 --version',
-    'Godot · pixel art · updates of about 4 MB',
-    '$ open #contact',
-  ],
-  pt: [
-    '$ whoami',
-    'Kerlon Ribeiro · IoT e automação',
-    '$ ls ~/projetos',
-    'bifrost/   atlas/   camara-7/',
-    '$ cat bifrost/LEIAME',
-    'sensores (ESP-NOW, LoRa, MQTT) → gateways → Raspberry Pi',
-    '$ cat atlas/LEIAME',
-    'robô: corpo, rosto e controle (Flutter por Bluetooth)',
-    '$ ./camara-7 --versao',
-    'Godot · pixel art · atualizações de cerca de 4 MB',
-    '$ abrir #contato',
-  ],
+// Terminal do topo no estilo neofetch: só fatos que já estão no site. "Tempo no ar" conta esta visita.
+const NEOFETCH = {
+  en: {
+    campos: [
+      ['Role', 'IoT · Automation · 3D printing'],
+      ['Projects', 'Bifrost, Atlas, Câmara 7 (+ Acervo)'],
+      ['Protocols', 'ESP-NOW · LoRa · MQTT · Bluetooth LE'],
+      ['Hardware', 'ESP32 · Raspberry Pi · Arduino'],
+      ['Languages', 'Python · C++ · JavaScript · GDScript'],
+      ['Tools', 'Flutter · Godot · Fusion360 · Figma'],
+      ['Site', 'HTML · CSS · JS, no framework'],
+      ['Locale', 'EN / PT-BR'],
+      ['Uptime', '{tempo} (this visit)'],
+      ['Status', 'open to connect → #contact'],
+    ],
+  },
+  pt: {
+    campos: [
+      ['Área', 'IoT · Automação · Impressão 3D'],
+      ['Projetos', 'Bifrost, Atlas, Câmara 7 (+ Acervo)'],
+      ['Protocolos', 'ESP-NOW · LoRa · MQTT · Bluetooth LE'],
+      ['Hardware', 'ESP32 · Raspberry Pi · Arduino'],
+      ['Linguagens', 'Python · C++ · JavaScript · GDScript'],
+      ['Ferramentas', 'Flutter · Godot · Fusion360 · Figma'],
+      ['Site', 'HTML · CSS · JS, sem framework'],
+      ['Idiomas', 'PT-BR / EN'],
+      ['No ar', '{tempo} (nesta visita)'],
+      ['Status', 'aberto a conversar → #contato'],
+    ],
+  },
 };

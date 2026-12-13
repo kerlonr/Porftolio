@@ -1,6 +1,7 @@
 // Comportamentos do portfólio (o movimento ligado à rolagem fica em scripts/movimento.js).
 //   1. Idioma (PT/EN) — inglês lido do próprio HTML, português de scripts/textos.js
-//   2. Efeito de digitação no título ("Hey, I'm ...") e terminal do topo
+//   2. Efeito de digitação no título ("Hey, I'm ...") e terminal do topo (neofetch)
+//   Menu do celular (botão que abre o painel)
 //   Formulário de contato, seção ativa no menu e ano do rodapé
 
 document.documentElement.classList.add('js'); // o CSS só esconde o que anima quando há JS
@@ -97,41 +98,109 @@ function reiniciarDigitacao() {
   temporizador = setTimeout(passo, 2000);
 }
 
-// ---------- Terminal do topo ----------
-// Digita as linhas de TERMINAL (scripts/textos.js) uma vez; comandos letra a letra, respostas de uma vez.
+// ---------- Terminal do topo (neofetch) ----------
+// Digita "neofetch" e a resposta sai linha a linha: arte com as iniciais à esquerda, fatos do site à direita.
+// Só começa quando o terminal aparece na tela; o "tempo no ar" só atualiza enquanto ele está visível.
 const terminal = document.getElementById('terminal');
+const ARTE = [
+  '██╗  ██╗██████╗ ',
+  '██║ ██╔╝██╔══██╗',
+  '█████╔╝ ██████╔╝',
+  '██╔═██╗ ██╔══██╗',
+  '██║  ██╗██║  ██║',
+  '╚═╝  ╚═╝╚═╝  ╚═╝',
+  '',
+  '   ((( • )))    ',
+];
+const inicioVisita = Date.now();
 let temporizadorTerminal = null;
+let terminalVisto = false;
+let terminalNaTela = false;
 
+function tempoNoAr() {
+  const s = Math.floor((Date.now() - inicioVisita) / 1000);
+  return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
+}
+function montarNeofetch() {
+  const { campos } = NEOFETCH[idioma];
+  const largura = Math.max(...campos.map(([r]) => r.length)) + 1;
+  const info = [
+    '<span class="nf-l"><span class="nf-usuario">kerlon</span>@<span class="nf-host">portfolio</span></span>',
+    '<span class="nf-l nf-traco">' + '─'.repeat(16) + '</span>',
+    ...campos.map(([r, v]) => {
+      const valor = v.includes('{tempo}') ? v.replace('{tempo}', '<span class="nf-tempo">' + tempoNoAr() + '</span>') : v;
+      return `<span class="nf-l nf-campo" style="--rotulo: ${largura + 1}ch"><span class="nf-rotulo">${r}:</span><span>${valor}</span></span>`;
+    }),
+    '<span class="nf-l"> </span>',
+    '<span class="nf-l nf-cores"><i></i><i></i><i></i><i></i><i></i><i></i></span>',
+  ];
+  const arte = ARTE.map((l) => `<span class="nf-l">${l || ' '}</span>`);
+  return `<span class="nf"><span class="nf-arte">${arte.join('')}</span><span class="nf-info">${info.join('')}</span></span>`;
+}
 function reiniciarTerminal() {
   clearTimeout(temporizadorTerminal);
-  const linhas = TERMINAL[idioma];
-  terminal.textContent = '';
-  const html = (l) => (l.startsWith('$ ') ? `<span class="t-prompt">$</span> ${l.slice(2)}` : `<span class="t-saida">${l}</span>`);
-  if (poucoMovimento) {
-    terminal.innerHTML = linhas.map(html).join('\n');
+  const prompt = '<span class="t-prompt">$</span> ';
+  if (!terminalVisto && !poucoMovimento) {
+    terminal.innerHTML = prompt;
     return;
   }
-  let linha = 0;
+  if (poucoMovimento) {
+    terminal.innerHTML = `${prompt}neofetch\n${montarNeofetch()}\n${prompt}`;
+    terminal.querySelectorAll('.nf-l').forEach((l) => l.classList.add('on'));
+    return;
+  }
+  const comando = 'neofetch';
   let letra = 0;
-  const feitas = [];
-  function passo() {
-    const atual = linhas[linha];
-    if (atual.startsWith('$ ') && letra < atual.length) {
-      letra += 1;
-      terminal.innerHTML = [...feitas, html(atual.slice(0, letra))].join('\n');
-      temporizadorTerminal = setTimeout(passo, 38 + Math.random() * 50);
+  function digitar() {
+    letra += 1;
+    terminal.innerHTML = prompt + comando.slice(0, letra);
+    if (letra < comando.length) {
+      temporizadorTerminal = setTimeout(digitar, 60 + Math.random() * 60);
       return;
     }
-    feitas.push(html(atual));
-    terminal.innerHTML = feitas.join('\n');
-    linha += 1;
-    letra = 0;
-    if (linha < linhas.length) temporizadorTerminal = setTimeout(passo, atual.startsWith('$ ') ? 260 : 520);
+    temporizadorTerminal = setTimeout(() => {
+      terminal.innerHTML = `${prompt}${comando}\n${montarNeofetch()}\n${prompt}`;
+      // A resposta "cai" linha a linha, como num terminal de verdade (a arte e os fatos ao mesmo tempo).
+      [terminal.querySelectorAll('.nf-arte .nf-l'), terminal.querySelectorAll('.nf-info .nf-l')].forEach((linhas) =>
+        linhas.forEach((l, i) => setTimeout(() => l.classList.add('on'), 40 + i * 55)),
+      );
+    }, 350);
   }
-  temporizadorTerminal = setTimeout(passo, 900);
+  temporizadorTerminal = setTimeout(digitar, 300);
 }
+// Atualiza só o relógio (não redesenha o resto) e só com o terminal na tela.
+setInterval(() => {
+  if (!terminalNaTela) return;
+  const t = terminal.querySelector('.nf-tempo');
+  if (t) t.textContent = tempoNoAr();
+}, 1000);
+new IntersectionObserver((entradas) => {
+  terminalNaTela = entradas[0].isIntersecting;
+  if (terminalNaTela && !terminalVisto) {
+    terminalVisto = true;
+    reiniciarTerminal();
+  }
+}, { threshold: 0.25 }).observe(terminal);
 
 aplicarIdioma(idioma); // também inicia a digitação
+
+// ---------- Menu do celular ----------
+// O botão abre/fecha o painel do menu. Fecha ao escolher um link, com Esc (o foco volta ao botão) ou tocando fora.
+const barraTopo = document.querySelector('.barra');
+const menuBotao = document.querySelector('.menu-botao');
+function abrirMenu(abrir, devolverFoco = false) {
+  barraTopo.classList.toggle('menu-aberto', abrir);
+  menuBotao.setAttribute('aria-expanded', String(abrir));
+  if (!abrir && devolverFoco) menuBotao.focus();
+}
+menuBotao.addEventListener('click', () => abrirMenu(!barraTopo.classList.contains('menu-aberto')));
+document.querySelectorAll('.barra nav a').forEach((a) => a.addEventListener('click', () => abrirMenu(false)));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && barraTopo.classList.contains('menu-aberto')) abrirMenu(false, true);
+});
+document.addEventListener('click', (e) => {
+  if (barraTopo.classList.contains('menu-aberto') && !barraTopo.contains(e.target)) abrirMenu(false);
+});
 
 // ---------- 5. Formulário de contato ----------
 // Validação ao sair do campo, erro específico ao lado, nada apagado, botão que vira spinner e check.
