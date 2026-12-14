@@ -138,12 +138,24 @@
       });
 
       // ---------- 4. Palco ----------
-      // Mesma entrada das janelas dos projetos, em qualquer tela: sobe inclinada e menor e assenta reta.
-      // (Antes começava ampliada 1.06 e passava da largura, cortando as bordas.)
+      // Entrada igual à do Bifrost (1º projeto): a janela sobe de longe, inclinada e menor, e "abre" de um cartão
+      // recortado até o tamanho cheio, presa à rolagem (vai e volta). No celular, igual às janelas dos projetos lá.
       gsap.fromTo(
         '.palco .janela',
-        { y: 90, rotateX: 20, scale: 0.88, opacity: 0.2, transformPerspective: 1000, transformOrigin: '50% 100%' },
-        { y: 0, rotateX: 0, scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: '.palco .janela', start: 'top bottom', end: 'top 45%', scrub: 0.5 } },
+        desktop
+          ? { y: 140, rotateX: 22, scale: 0.86, opacity: 0.2, clipPath: 'inset(0% 6% 8% 6% round 40px)', transformPerspective: 1400, transformOrigin: '50% 100%' }
+          : { y: 90, rotateX: 20, scale: 0.88, opacity: 0.2, transformPerspective: 1000, transformOrigin: '50% 100%' },
+        {
+          y: 0,
+          rotateX: 0,
+          scale: 1,
+          opacity: 1,
+          ...(desktop ? { clipPath: 'inset(-20% -10% -30% -10% round 16px)' /* passa da borda: a sombra da janela aparece inteira */ } : {}),
+          ease: 'power2.out',
+          scrollTrigger: desktop
+            ? { trigger: '.palco', start: 'top 98%', end: 'top 12%', scrub: 0.6 }
+            : { trigger: '.palco .janela', start: 'top bottom', end: 'top 45%', scrub: 0.5 },
+        },
       );
       if (desktop) {
         gsap.from('.app-item, .app-rotulo', {
