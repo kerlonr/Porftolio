@@ -325,42 +325,27 @@
           scrollTrigger: { trigger: vitrine, start: 'top top', end: () => `+=${distancia()}`, scrub: true, invalidateOnRefresh: true },
         });
 
-        // Rastro de velocidade: com a corrida rápida, as imagens borram na horizontal (desfoque SVG só no eixo X)
-        // e inclinam um pouco no sentido do movimento; parando, voltam nítidas. O filtro só fica ligado enquanto borra.
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('aria-hidden', 'true');
-        svg.style.cssText = 'position:absolute;width:0;height:0';
-        svg.innerHTML = '<filter id="rastro" x="-15%" width="130%"><feGaussianBlur stdDeviation="0 0"/></filter>';
-        document.body.append(svg);
-        const desfoque = svg.querySelector('feGaussianBlur');
-        const imagens = $$('.projeto-imagem img', vitrine);
+        // Rastro de velocidade, só com transform (a placa de vídeo faz sozinha, leve até em PC fraco):
+        // com a corrida rápida, as imagens inclinam e esticam um pouco no sentido do movimento; parando, voltam.
+        // (Antes havia desfoque SVG nas imagens: redesenhava 1920px por quadro no processador e travava PC leve.)
         const molduras = $$('.projeto-imagem', vitrine);
         const inclinar = molduras.map((el) => gsap.quickTo(el, 'skewX', { duration: 0.4, ease: 'power3.out' }));
-        let borrao = 0;
-        let ligado = false;
-        let grausAntes = 0;
+        const esticar = molduras.map((el) => gsap.quickTo(el, 'scaleX', { duration: 0.4, ease: 'power3.out' }));
+        let antes = '';
         const rastro = () => {
           const st = corrida.scrollTrigger;
           const v = st && st.isActive ? st.getVelocity() : 0;
-          const alvo = Math.min(12, Math.abs(v) / 260);
-          borrao += (alvo - borrao) * 0.18;
-          if (borrao < 0.15) borrao = 0;
-          if (borrao || ligado) desfoque.setAttribute('stdDeviation', `${borrao.toFixed(2)} 0`);
-          if (!!borrao !== ligado) {
-            ligado = !!borrao;
-            imagens.forEach((img) => (img.style.filter = ligado ? 'url(#rastro)' : ''));
-          }
           const graus = Math.round(gsap.utils.clamp(-5, 5, -v / 900) * 10) / 10;
-          if (graus !== grausAntes) {
-            grausAntes = graus;
-            inclinar.forEach((f) => f(graus));
-          }
+          const escala = 1 + Math.round(Math.min(0.04, Math.abs(v) / 60000) * 1000) / 1000;
+          const agora = `${graus}|${escala}`;
+          if (agora === antes) return; // parado: nada a fazer neste quadro
+          antes = agora;
+          inclinar.forEach((f) => f(graus));
+          esticar.forEach((f) => f(escala));
         };
         gsap.ticker.add(rastro);
         limpar.push(() => {
           gsap.ticker.remove(rastro);
-          svg.remove();
-          imagens.forEach((img) => (img.style.filter = ''));
           gsap.set(molduras, { clearProps: 'transform' });
         });
 
