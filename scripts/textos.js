@@ -9,8 +9,8 @@
 
 const TEXTOS = {
   pt: {
-    titulo: 'Kerlon Ribeiro',
-    descricao: 'Desenvolvedor de IoT e automação. Projetos, habilidades e contato de Kerlon Ribeiro.',
+    titulo: 'Kerlon Ribeiro · IoT, Automação e Impressão 3D',
+    descricao: 'Kerlon Ribeiro: desenvolvedor de IoT e automação na Tecnicon e estudante de Engenharia de Computação na SETREM. Projetos: Bifrost, Atlas e Câmara 7.',
     menuSobre: 'Sobre',
     menuProjetos: 'Projetos',
     menuContato: 'Contato',
