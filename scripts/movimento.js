@@ -140,16 +140,26 @@
       // ---------- 4. Palco ----------
       // Estilo Termius: a janela aparece já na primeira tela, inclinada 20° e um pouco ampliada,
       // e achata conforme a página rola: fica reta quando o topo da janela chega logo abaixo da barra. Sem prender a página.
-      gsap.fromTo(
-        '.palco .janela',
-        { rotateX: 20, scale: 1.06 },
-        {
-          rotateX: 0,
-          scale: 1,
-          ease: 'none',
-          scrollTrigger: { trigger: '.palco', start: 0, end: 'top 96px', scrub: 0.4, invalidateOnRefresh: true },
-        },
-      );
+      // Celular/tablet: a janela ampliada passava da largura da tela (bordas cortadas). Lá ela entra igual às
+      // janelas dos projetos: sobe inclinada, menor, e assenta reta, sem nunca passar da largura.
+      if (desktop) {
+        gsap.fromTo(
+          '.palco .janela',
+          { rotateX: 20, scale: 1.06 },
+          {
+            rotateX: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: '.palco', start: 0, end: 'top 96px', scrub: 0.4, invalidateOnRefresh: true },
+          },
+        );
+      } else {
+        gsap.fromTo(
+          '.palco .janela',
+          { y: 90, rotateX: 20, scale: 0.88, opacity: 0.2, transformPerspective: 1000, transformOrigin: '50% 100%' },
+          { y: 0, rotateX: 0, scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: '.palco .janela', start: 'top bottom', end: 'top 45%', scrub: 0.5 } },
+        );
+      }
       if (desktop) {
         gsap.from('.app-item, .app-rotulo', {
           x: -24,
