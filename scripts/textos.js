@@ -10,7 +10,7 @@
 const TEXTOS = {
   pt: {
     titulo: 'Kerlon Ribeiro · IoT, Automação e Impressão 3D',
-    descricao: 'Kerlon Ribeiro: desenvolvedor de IoT e automação na Tecnicon e estudante de Engenharia de Computação na SETREM. Projetos: Bifrost, Atlas e Câmara 7.',
+    descricao: 'Kerlon Ribeiro: desenvolvedor de IoT e automação na Tecnicon e estudante de Engenharia de Computação na SETREM. Projetos: Bifrost, Atlas, Câmara 7 e Cubo³.',
     menuSobre: 'Sobre',
     menuProjetos: 'Projetos',
     menuContato: 'Contato',
@@ -100,6 +100,10 @@ const TEXTOS = {
     verProjetos: 'Ver projetos',
     bifrostAlt: 'Como a Bifrost funciona: aparelhos ESP-NOW, LoRa e MQTT mandam mensagens aos seus gateways, e um Raspberry Pi as encaminha e traduz até o painel; com a linha do tempo do projeto, de maio de 2024 a junho de 2025',
     atlasAlt: 'Atlas: o rosto animado do robô e algumas expressões, uma conversa perguntando o nome dele e duas telas do aplicativo em Flutter (controle e telemetria ao vivo)',
+    cuboEtiqueta: 'Gestão de impressão 3D',
+    cubo1: 'O app de gestão da Cubo³, a empresa de impressão 3D que tenho com um sócio: estoque de filamento e insumos, catálogo de modelos, impressões, pedidos, vendas e lucro, no celular ou no navegador.',
+    cubo2: 'Conversa com a impressora pelo Klipper: quando uma impressão termina, ela aparece esperando os gramas reais usados, e o celular acompanha o progresso ao vivo, sem Firebase. Sem conexão, as ações ficam numa fila e sincronizam quando ela volta.',
+    cuboAlt: 'Cubo³: a tela de controle da impressora no computador (extrusora, ventoinha, velocidade e ajuste de Z) e duas telas do celular, os primeiros passos no início e os custos da empresa',
     camaraAlt: 'Tela de título do Câmara 7 em pixel art: o mineiro com uma lamparina diante da usina em chamas, à noite, sob o logotipo do jogo',
     appProjetos: 'Projetos',
     appLinks: 'Links',
@@ -137,7 +141,7 @@ const TERM = {
   en: {
     neofetch: [
       ['Role', 'IoT · Automation · 3D printing'],
-      ['Projects', 'Bifrost, Atlas, Câmara 7 (+ Acervo)'],
+      ['Projects', 'Bifrost, Atlas, Câmara 7, Cubo³'],
       ['3D printing', 'Fusion360 → functional parts'],
       ['Protocols', 'ESP-NOW · LoRa · MQTT · Bluetooth LE'],
       ['Hardware', 'ESP32 · Raspberry Pi · Arduino'],
@@ -162,7 +166,7 @@ const TERM = {
   pt: {
     neofetch: [
       ['Área', 'IoT · Automação · Impressão 3D'],
-      ['Projetos', 'Bifrost, Atlas, Câmara 7 (+ Acervo)'],
+      ['Projetos', 'Bifrost, Atlas, Câmara 7, Cubo³'],
       ['Impressão 3D', 'Fusion360 → peças funcionais'],
       ['Protocolos', 'ESP-NOW · LoRa · MQTT · Bluetooth LE'],
       ['Hardware', 'ESP32 · Raspberry Pi · Arduino'],
