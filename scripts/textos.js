@@ -74,6 +74,7 @@ const TEXTOS = {
     atlas2: 'Dividido em três partes: o corpo (motores, GPS, Wi-Fi e telemetria num Raspberry Pi), a cara (rosto animado com voz e conversa por IA) e o controle (app em Flutter que dirige o robô por Bluetooth).',
     codigoAtlas: 'Código do Atlas',
     acervoAtlas: 'https://acervo.kerlonr.com.br/projetos/atlas',
+    acervoBifrost: 'https://acervo.kerlonr.com.br/projetos/bifrost',
 
 
     camaraEtiqueta: 'Jogo',
