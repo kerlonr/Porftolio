@@ -317,18 +317,11 @@
             trigger: vitrine,
             start: 'top top',
             end: () => `+=${distancia()}`,
-            scrub: 1,
+            // O Lenis já suaviza a rolagem: um scrub curto acompanha sem ficar "boiando" depois de parar.
+            // Sem encaixe automático: a página nunca se mexe sozinha (o teclado usa posicoes() para centrar o projeto).
+            scrub: 0.5,
             pin: true,
-            anticipatePin: 1,
             invalidateOnRefresh: true,
-            // Encaixe: ao parar de rolar, a corrida assenta no painel mais próximo (nunca fica meio a meio).
-            snap: {
-              snapTo: (v) => gsap.utils.snap(posicoes(), v),
-              duration: { min: 0.25, max: 0.7 },
-              delay: 0.08,
-              inertia: false, // encaixa onde a rolagem parou (sem prever pela velocidade; o salto do foco do teclado não passa do ponto)
-              ease: 'power2.inOut',
-            },
           },
         });
         gsap.fromTo('.vitrine-barra i', { scaleX: 0 }, {
@@ -398,19 +391,18 @@
               janela,
               primeiro
                 ? { y: 140, rotateX: 22, scale: 0.86, opacity: 0.2, transformPerspective: 1400, transformOrigin: '50% 100%' }
-                : { xPercent: 45, rotateY: -32, rotateZ: 2, scale: 0.8, opacity: 0.2, transformPerspective: 1400, transformOrigin: '0% 50%' },
+                : { xPercent: 16, rotateY: -20, scale: 0.9, opacity: 0.3, transformPerspective: 1400, transformOrigin: '0% 50%' },
               {
                 y: 0,
                 xPercent: 0,
                 rotateX: 0,
                 rotateY: 0,
-                rotateZ: 0,
                 scale: 1,
                 opacity: 1,
                 ease: 'power2.out',
                 scrollTrigger: primeiro
                   ? { trigger: vitrine, start: 'top 90%', end: 'top 5%', scrub: 0.6 }
-                  : { trigger: p, containerAnimation: corrida, start: 'left right', end: 'left 30%', scrub: 0.6 },
+                  : { trigger: p, containerAnimation: corrida, start: 'left 105%', end: 'left 45%', scrub: 0.4 },
               },
             );
           }
