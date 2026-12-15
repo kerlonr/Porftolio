@@ -730,11 +730,11 @@ img {
   color: var(--texto);
 }
 
-/* Janela inclinada (20°, um pouco ampliada) que achata nos primeiros ~800px de rolagem (movimento.js). */
+/* Janela que sobe inclinada e assenta reta (movimento.js). Sem overflow: o recorte da caixa cortava a sombra
+   da janela nas laterais e deixava um retângulo cinza parado que a janela "preenchia" ao subir. */
 .cena {
   width: 100%;
   perspective: 1200px;
-  overflow-x: clip; /* a janela ampliada não cria rolagem horizontal */
   padding-bottom: 8px;
 }
 .janela {
