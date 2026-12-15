@@ -1,6 +1,6 @@
 // Terminal do topo: roda sozinho, em ciclo, sem interação. Usa `idioma` e `poucoMovimento` do main.js e TERM (textos.js).
 //   neofetch → print kr.gcode (impressão 3D) → bifrost route → ssh atlas → recomeça.
-//   Cada cena digita o comando, mostra a resposta animada e espera um pouco. A barra lateral marca o item da cena.
+//   Cada cena digita o comando, mostra a resposta animada e espera um pouco. A barra de status (tmux) marca a cena.
 //   Só anda com o terminal na tela; com "menos movimento" mostra o neofetch parado.
 
 const terminal = document.getElementById('terminal');
@@ -62,8 +62,9 @@ function animar(ms, minha, quadro) {
     }, ms);
   });
 }
-function marcarLateral(cena) {
-  document.querySelectorAll('.app-item').forEach((el) => el.classList.toggle('ativo', el.dataset.cena === cena));
+// Barra de status (tmux): acende a aba da cena atual.
+function marcarCena(cena) {
+  document.querySelectorAll('.t-abas [data-cena]').forEach((el) => el.classList.toggle('ativa', el.dataset.cena === cena));
 }
 function rolarFim() {
   caixaTerminal.scrollTop = caixaTerminal.scrollHeight;
@@ -263,7 +264,7 @@ async function sequencia(minha) {
   ];
   while (minha === rodada) {
     for (const [cena, cmd, rodar] of cenas) {
-      marcarLateral(cena);
+      marcarCena(cena);
       const saida = await comando(cmd, minha);
       if (!saida) return;
       await rodar(saida);
@@ -285,7 +286,7 @@ function reiniciarTerminal() {
   pararCena = null;
   terminal.innerHTML = '';
   if (poucoMovimento) {
-    marcarLateral('neofetch');
+    marcarCena('neofetch');
     terminal.innerHTML = '<span class="t-linha"><span class="t-prompt">$</span> neofetch</span><div class="t-saida-bloco"></div>';
     neofetch(terminal.lastElementChild, true);
     return;
@@ -301,6 +302,6 @@ new IntersectionObserver(
       reiniciarTerminal();
     }
   },
-  { threshold: 0.2 },
+  { threshold: 0 }, // começa a digitar já com a ponta da janela aparecendo no topo
 ).observe(caixaTerminal);
 if (poucoMovimento) reiniciarTerminal();

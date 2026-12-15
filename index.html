@@ -99,10 +99,11 @@
         </div>
       </section>
 
-      <!-- Palco: a janela do "app" aparece já na primeira tela, inclinada, e achata conforme a página rola (estilo Termius).
+      <!-- Palco: a janela do terminal já aparece no topo, deitada para trás, e assenta reta conforme a página rola.
            Dentro, um terminal que roda sozinho, em ciclo (scripts/terminal.js). Decorativo: o mesmo conteúdo está nas seções. -->
       <div class="palco" aria-hidden="true">
         <div class="cena">
+          <div class="cena-brilho"></div>
           <div class="janela app">
             <div class="janela-barra">
               <span class="pontos"><i></i><i></i><i></i></span>
@@ -110,17 +111,14 @@
               <span class="aba">bifrost.kerlonr.com.br</span>
             </div>
             <div class="app-corpo">
-              <div class="app-lateral">
-                <span class="app-rotulo" data-i18n="appProjetos">Projects</span>
-                <span class="app-item" data-cena="rota"><i class="ic">B</i>Bifrost<small>ESP-NOW · LoRa · MQTT</small></span>
-                <span class="app-item" data-cena="atlas"><i class="ic">A</i>Atlas<small>Raspberry Pi · Flutter</small></span>
-                <span class="app-rotulo" data-i18n="appMaker">Maker</span>
-                <span class="app-item app-3d" data-cena="impressao"><i class="ic">3D</i><span data-i18n="app3d">3D printing</span><small>Fusion360 · G-code</small></span>
-                <span class="app-rotulo" data-i18n="appLinks">Links</span>
-                <span class="app-item"><i class="ic">Ac</i>Acervo<small>acervo.kerlonr.com.br</small></span>
-              </div>
               <div class="terminal-area">
                 <pre class="terminal"><code id="terminal"></code></pre>
+              </div>
+              <!-- Barra de status estilo tmux: marca a cena que está rodando (terminal.js). -->
+              <div class="t-status">
+                <span class="t-sessao">kr</span>
+                <span class="t-abas"><span data-cena="neofetch">0:neofetch</span><span data-cena="impressao">1:print</span><span data-cena="rota">2:bifrost</span><span data-cena="atlas">3:atlas</span></span>
+                <span class="t-host">kerlon@portfolio</span>
               </div>
             </div>
           </div>

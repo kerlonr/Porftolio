@@ -108,14 +108,15 @@
       // Só volta depois de uma subida de verdade (60px): o encaixe dos projetos recua alguns pixels e não deve fazê-la piscar.
       let ultimoY = scrollY;
       let subida = 0;
+      let encaixando = false; // o encaixe dos projetos (seção 7) está movendo a página: a barra não volta por isso
       const aoRolar = () => {
         const y = scrollY;
         const d = y - ultimoY;
         ultimoY = y;
-        subida = d < 0 ? subida - d : 0;
+        subida = d < 0 && !encaixando ? subida - d : 0;
         if (y < 240) barra.classList.remove('escondida');
         else if (d > 2 && !barra.contains(document.activeElement) && !barra.classList.contains('menu-aberto')) barra.classList.add('escondida');
-        else if (subida > 60) barra.classList.remove('escondida');
+        else if (subida > 60 && !encaixando) barra.classList.remove('escondida');
       };
       addEventListener('scroll', aoRolar, { passive: true });
       limpar.push(() => {
@@ -138,35 +139,32 @@
       });
 
       // ---------- 4. Palco ----------
-      // Entrada igual à do Bifrost (1º projeto): a janela sobe de longe, inclinada e menor, e assenta reta,
-      // presa à rolagem (vai e volta). Sem recorte (clip-path): ele cortava a sombra e deixava um contorno duro.
-      // No celular, igual às janelas dos projetos lá.
+      // A janela já aparece no topo, deitada para trás (como a tela de um notebook abrindo), com o terminal digitando:
+      // dá vontade de rolar. Rolando, ela levanta e assenta reta, presa à rolagem (vai e volta). A posição deitada é
+      // a da página no topo (start: 0). Na carga, a cena sobe até essa posição (na .cena, para não brigar com a rolagem).
+      // Sem recorte (clip-path): ele cortava a sombra e deixava um contorno duro.
+      gsap.from('.palco .cena', { y: 160, opacity: 0, duration: 1.6, delay: 0.45, ease: 'expo.out' });
       gsap.fromTo(
         '.palco .janela',
         desktop
-          ? { y: 140, rotateX: 22, scale: 0.86, opacity: 0.2, transformPerspective: 1400, transformOrigin: '50% 100%' }
-          : { y: 90, rotateX: 20, scale: 0.88, opacity: 0.2, transformPerspective: 1000, transformOrigin: '50% 100%' },
+          ? { y: -300, rotateX: 26, scale: 0.86, transformPerspective: 1600, transformOrigin: '50% 100%' }
+          : { y: -110, rotateX: 26, scale: 0.9, transformPerspective: 1000, transformOrigin: '50% 100%' },
         {
           y: 0,
           rotateX: 0,
           scale: 1,
-          opacity: 1,
           ease: 'power2.out',
           scrollTrigger: desktop
-            ? { trigger: '.palco', start: 'top 98%', end: 'top 12%', scrub: 0.6 }
-            : { trigger: '.palco .janela', start: 'top bottom', end: 'top 45%', scrub: 0.5 },
+            ? { trigger: '.palco', start: 0, end: 'top 10%', scrub: 0.6 }
+            : { trigger: '.palco .janela', start: 0, end: 'top 30%', scrub: 0.5 },
         },
       );
-      if (desktop) {
-        gsap.from('.app-item, .app-rotulo', {
-          x: -24,
-          opacity: 0,
-          stagger: 0.05,
-          duration: 0.7,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: '.palco', start: 'top 60%' },
-        });
-      }
+      // O brilho de trás é forte com a janela deitada e some quando ela assenta.
+      gsap.fromTo('.cena-brilho', { opacity: 1 }, {
+        opacity: 0.25,
+        ease: 'none',
+        scrollTrigger: { trigger: '.palco', start: 0, end: 'top 10%', scrub: true },
+      });
 
       // ---------- 5. Frase grande ----------
       const manifesto = $('.manifesto');
@@ -329,10 +327,10 @@
         limpar.push(() => vitrine.classList.remove('corre'));
         const distancia = () => trilho.scrollWidth - document.documentElement.clientWidth;
         extraPreso = distancia;
-        // Fração da corrida em que cada painel fica alinhado à margem esquerda.
+        // Fração da corrida em que cada painel fica no centro da tela.
         const posicoes = () => {
-          const margem = parseFloat(getComputedStyle(trilho).paddingLeft);
-          return paineis.map((p) => gsap.utils.clamp(0, 1, (p.offsetLeft - margem) / distancia()));
+          const meio = document.documentElement.clientWidth / 2;
+          return paineis.map((p) => gsap.utils.clamp(0, 1, (p.offsetLeft + p.offsetWidth / 2 - meio) / distancia()));
         };
         const corrida = gsap.to(trilho, {
           x: () => -distancia(),
@@ -342,12 +340,74 @@
             start: 'top top',
             end: () => `+=${distancia()}`,
             // O Lenis já suaviza a rolagem: um scrub curto acompanha sem ficar "boiando" depois de parar.
-            // Sem encaixe automático: a página nunca se mexe sozinha (o teclado usa posicoes() para centrar o projeto).
+            // Encaixe feito à mão logo abaixo (o snap do ScrollTrigger briga com o Lenis).
             scrub: 0.5,
             pin: true,
             invalidateOnRefresh: true,
           },
         });
+        // Encaixe em "pulos": quando a rolagem para no meio da corrida, a página vai até o painel mais certo e o
+        // deixa no centro. Resistência: só passa para o vizinho se o gesto andou mais que LIMIAR de um painel;
+        // menos que isso, volta para onde estava. Pedido do dono (15/12): 4 paradas (3 projetos + Acervo).
+        // Nas pontas (antes do 1º e depois do último) não faz nada: a página segue rolando para fora da seção.
+        if (lenis) {
+          const LIMIAR = 0.12; // ~2 cliques da roda do mouse
+          const st = corrida.scrollTrigger;
+          const pxDe = (f) => st.start + (st.end - st.start) * f;
+          // Posição em "painéis" (0 = 1º centrado, 1 = 2º...), com fração.
+          const emPaineis = (y, c) => {
+            const f = (y - st.start) / (st.end - st.start);
+            if (f <= c[0]) return 0;
+            for (let i = 0; i < c.length - 1; i++) if (f <= c[i + 1]) return i + (f - c[i]) / (c[i + 1] - c[i] || 1);
+            return c.length - 1;
+          };
+          let ancora = 0; // painel onde o gesto começou
+          let gesto = false;
+          let espera = null;
+          const encaixar = () => {
+            gesto = false;
+            const y = lenis.scroll;
+            if (y <= st.start + 1 || y >= st.end - 1) {
+              ancora = y >= st.end - 1 ? paineis.length - 1 : 0;
+              return;
+            }
+            const c = posicoes();
+            const pos = emPaineis(y, c);
+            const d = pos - ancora;
+            let alvo = Math.abs(d) < LIMIAR ? ancora : Math.abs(d) < 1 ? ancora + Math.sign(d) : Math.round(pos);
+            alvo = gsap.utils.clamp(0, paineis.length - 1, alvo);
+            ancora = alvo;
+            const destino = pxDe(c[alvo]);
+            if (Math.abs(destino - y) < 2) return;
+            encaixando = true;
+            lenis.scrollTo(destino, {
+              duration: 0.85,
+              easing: (t) => 1 - Math.pow(1 - t, 4),
+              onComplete: () => (encaixando = false),
+            });
+          };
+          // Gesto do usuário (roda, toque): marca de onde partiu e cancela um encaixe em andamento.
+          const aoGesto = () => {
+            encaixando = false;
+            if (!gesto) {
+              gesto = true;
+              const y = lenis.scroll;
+              if (y > st.start && y < st.end) ancora = Math.round(emPaineis(y, posicoes()));
+            }
+          };
+          const aoRolarTrilho = () => {
+            if (encaixando) return;
+            clearTimeout(espera);
+            espera = setTimeout(encaixar, 150);
+          };
+          const tirarGesto = lenis.on('virtual-scroll', aoGesto);
+          const tirarRolar = lenis.on('scroll', aoRolarTrilho);
+          limpar.push(() => {
+            clearTimeout(espera);
+            tirarGesto?.();
+            tirarRolar?.();
+          });
+        }
         gsap.fromTo('.vitrine-barra i', { scaleX: 0 }, {
           scaleX: 1,
           ease: 'none',
