@@ -1512,7 +1512,7 @@ main {
 .vitrine.empilha .trilho {
   perspective: none; /* perspectiva vira "contêiner" de position: fixed e quebra o pino dos cartões */
   gap: 22vh; /* tempo de rolagem até o próximo cartão subir por cima */
-  padding-block: 6vh 10vh;
+  padding-block: 6vh 0;
 }
 .vitrine.empilha .cartao {
   height: calc(100svh - 12vh - 50px);
@@ -1535,15 +1535,6 @@ main {
 .vitrine.empilha .projeto-texto p:not(.projeto-num):not(.etiqueta) {
   font-size: clamp(14px, min(1.1vw, 2vh), 19px);
   line-height: 1.5;
-}
-/* Último cartão: o próprio convite para o Acervo, azul inteiro. */
-.vitrine.imersiva .painel-acervo {
-  background: radial-gradient(60% 80% at 80% 30%, rgb(255 255 255 / 0.14), transparent 70%), var(--azul);
-}
-.vitrine.imersiva .acervo {
-  padding: 0;
-  background: none;
-  box-shadow: none;
 }
 .vitrine.imersiva .projeto h3 {
   color: var(--branco);
@@ -1677,48 +1668,142 @@ main {
   object-fit: cover;
   object-position: top;
 }
-/* Último painel: convite para o Acervo. */
-.painel-acervo {
+/* Último cartão: convite para o Acervo. Hierarquia curta (selo, título, uma frase, um botão) à esquerda e,
+   à direita, capas reais de outros projetos correndo devagar em três colunas: mostra o que tem lá em vez de dizer.
+   O cartão inteiro é o link (alvo grande). As colunas só andam com o cartão na tela (.anda, movimento.js). */
+.acervo {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(32px, 4vw, 72px);
+  padding: clamp(28px, 3.5vw, 56px);
+  border-radius: 28px;
+  background:
+    radial-gradient(70% 90% at 0% 100%, rgb(37 99 235 / 0.35), transparent 60%),
+    #0a1633;
+  color: var(--branco);
+  overflow: hidden;
+}
+/* Fora da pilha: um cartão mais baixo que os projetos, logo depois deles. */
+.painel-acervo {
+  margin-top: clamp(8px, 2vw, 24px);
+}
+.vitrine.empilha .painel-acervo {
+  margin-top: -15vh; /* encosta no último projeto: o vão da pilha é só para a troca de cartões */
 }
 .acervo {
+  height: clamp(360px, 44vh, 460px);
+}
+.acervo-texto {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 32px;
-  width: 100%;
-  padding: clamp(32px, 4vw, 72px);
-  border-radius: 28px;
-  background: var(--azul); /* texto branco por cima: 5.2:1 */
-  color: var(--branco);
-  transform-origin: 0 50%;
-  transition: box-shadow 0.4s var(--suave);
+  gap: 18px;
+  max-width: 30em;
 }
-.acervo:hover {
-  box-shadow: 0 40px 80px -30px rgb(37 99 235 / 0.6);
+.acervo-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--escuro-azul);
+  background: rgb(127 176 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(127 176 255 / 0.22);
 }
-.acervo > span:first-child {
-  display: grid;
-  gap: 16px;
+.acervo-selo i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgb(52 211 153 / 0.2);
 }
 .acervo strong {
-  font-size: clamp(36px, 3.6vw, 72px);
+  font-size: clamp(32px, 3vw, 56px);
   font-weight: 500;
   letter-spacing: -0.04em;
-  line-height: 1;
+  line-height: 1.02;
 }
-.acervo > span:first-child span {
-  font-size: clamp(17px, 1.2vw, 21px);
-  max-width: 26em;
+.acervo-sub {
+  font-size: clamp(16px, 1.1vw, 19px);
+  line-height: 1.55;
+  color: var(--escuro-texto-2);
 }
 .acervo .botao,
 .vitrine.imersiva .acervo .botao {
+  margin-top: 8px;
+  gap: 10px;
   background: var(--branco);
-  color: var(--azul-hover);
+  color: #0a1633;
   /* O GSAP sobe o botão na chegada (movimento.js 7); com transição CSS de transform ele lia o valor no meio
      da transição e o botão ficava preso 50px abaixo, comendo o respiro de baixo do cartão. */
   transition-property: filter, box-shadow;
+}
+.acervo .botao::after {
+  content: '→';
+  transition: transform 0.3s var(--suave);
+}
+.acervo:hover .botao {
+  box-shadow: 0 12px 30px -10px rgb(127 176 255 / 0.7);
+}
+.acervo:hover .botao::after {
+  transform: translateX(4px);
+}
+/* Mosaico: três colunas inclinadas, com as pontas desbotando no fundo do cartão. */
+.acervo-mosaico {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-self: stretch;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  transform: rotate(-6deg) scale(1.18);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+.acervo-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.acervo-coluna img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 30px -18px rgb(0 0 0 / 0.8);
+}
+.acervo.anda .acervo-coluna {
+  animation: acervo-sobe 46s linear infinite;
+}
+.acervo.anda .acervo-coluna:nth-child(2) {
+  animation-direction: reverse;
+  animation-duration: 54s;
+}
+.acervo:hover .acervo-coluna {
+  animation-play-state: paused;
+}
+@keyframes acervo-sobe {
+  to {
+    transform: translateY(calc(-50% - 7px)); /* metade da coluna (as capas estão duas vezes): emenda sem pulo */
+  }
+}
+@media (max-width: 1000px) {
+  .acervo {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .acervo-mosaico {
+    height: 260px;
+    transform: rotate(-6deg) scale(1.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acervo-coluna {
+    animation: none !important;
+  }
 }
 
 /* ========== 8. Contato ========== */

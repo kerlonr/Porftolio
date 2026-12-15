@@ -351,12 +351,20 @@
       paineis.forEach((p) => {
         const letras = $$('.letra', p);
         if (letras.length) gsap.from(letras, { yPercent: 110, rotate: 6, stagger: 0.035, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 60%' } });
-        gsap.from($$('.projeto-texto > :not(h3), .acervo > *', p), { y: 40, opacity: 0, stagger: 0.06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 60%' } });
+        gsap.from($$('.projeto-texto > :not(h3)', p), { y: 40, opacity: 0, stagger: 0.06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 60%' } });
         const janela = $('.projeto-imagem .janela', p);
         if (janela) {
           gsap.fromTo(janela, { y: 80, scale: 0.92, opacity: 0.4 }, { y: 0, scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: p, start: 'top bottom', end: 'top 25%', scrub: 0.5 } });
         }
       });
+
+      // Convite do Acervo (fora da pilha): texto sobe e as colunas de capas só andam com o cartão na tela.
+      const acervo = $('.acervo', vitrine);
+      if (acervo) {
+        gsap.from([...$$('.acervo-texto > *', acervo), $('.acervo-mosaico', acervo)], { y: 40, opacity: 0, stagger: 0.07, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: acervo, start: 'top 75%' } });
+        ScrollTrigger.create({ trigger: acervo, start: 'top bottom', end: 'bottom top', toggleClass: 'anda' });
+        limpar.push(() => acervo.classList.remove('anda'));
+      }
 
       if (desktop) {
         vitrine.classList.add('empilha');
