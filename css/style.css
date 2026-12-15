@@ -755,13 +755,56 @@ img {
   box-shadow: var(--sombra);
   overflow: hidden;
 }
-.palco .janela {
-  max-width: 1680px;
+/* iPad: borda preta uniforme, aro de alumínio fino e câmera no meio da borda de cima. A janela do terminal é a tela. */
+.ipad {
+  --borda: clamp(10px, 1.3vw, 20px);
+  --raio: clamp(20px, 2.4vw, 38px);
+  max-width: 1320px;
   margin-inline: auto;
   transform-origin: 50% 0;
-  /* Sombra só embaixo, como um objeto flutuando: o espalhamento negativo esconde a sombra nas laterais e
-     em cima; o deslocamento para baixo a deixa aparecer só sob a janela. */
-  box-shadow: 0 34px 40px -30px rgb(10 22 51 / 0.32);
+}
+.ipad-moldura {
+  --rx: 0;
+  --ry: 0;
+  position: relative;
+  padding: var(--borda);
+  border-radius: var(--raio);
+  background: #0c0d10;
+  /* Aro de alumínio + sombra só embaixo, como um objeto flutuando (o espalhamento negativo esconde as laterais). */
+  box-shadow:
+    0 0 0 1.5px #c9ccd2,
+    0 0 0 3px #a2a6ad,
+    0 34px 40px -30px rgb(10 22 51 / 0.32);
+  /* Inclinação com o mouse (como os cartões do Acervo, mais fraca): o JS muda --rx/--ry de -0,5 a 0,5. */
+  transform: perspective(1400px) rotateX(calc(var(--ry) * -4deg)) rotateY(calc(var(--rx) * 5deg));
+  transition: transform 0.6s var(--suave);
+}
+.ipad-moldura.inclinando {
+  transition: transform 0.15s linear;
+}
+.ipad-camera {
+  position: absolute;
+  top: calc(var(--borda) / 2 - 3px);
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3b5b8c 0 20%, #1a1c21 34%);
+}
+/* Reflexo diagonal no vidro, parado. */
+.ipad-moldura::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 60%, rgb(255 255 255 / 0.05) 60.2%, rgb(255 255 255 / 0.012) 100%);
+}
+.palco .janela {
+  border: 0;
+  border-radius: calc(var(--raio) - var(--borda));
+  box-shadow: none;
 }
 .janela-barra {
   position: relative;
@@ -2126,6 +2169,9 @@ main {
   }
   .nf-arte {
     display: none;
+  }
+  .ipad {
+    margin-inline: 12px; /* o aro do iPad não encosta na borda do celular */
   }
   .palco .terminal {
     font-size: 11px;

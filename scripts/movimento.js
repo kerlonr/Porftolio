@@ -144,9 +144,9 @@
       // a da página no topo (start: 0). Na carga, a cena sobe até essa posição (na .cena, para não brigar com a rolagem).
       // Sem recorte (clip-path): ele cortava a sombra e deixava um contorno duro.
       gsap.from('.palco .cena', { y: 160, opacity: 0, duration: 1.6, delay: 0.45, ease: 'expo.out' });
-      // Quanto subir a janela deitada para a borda de cima ficar onde a janela reta começaria (fim do topo):
+      // Quanto subir o iPad deitado para a borda de cima ficar onde ele reto começaria (fim do topo):
       // assim, em qualquer tela, aparece só a ponta (o CSS deixa ~130px dela na primeira tela).
-      const janelaPalco = $('.palco .janela');
+      const janelaPalco = $('.palco .ipad');
       const deitada = desktop ? { a: 26, s: 0.86, P: 1600 } : { a: 26, s: 0.9, P: 1000 };
       // Mede de verdade: aplica a pose deitada por um instante e compara a borda de cima com a da janela reta.
       // A subida acontece "lá no fundo" (a borda está afastada pela inclinação), então anda menos na tela:
@@ -181,6 +181,29 @@
             : { trigger: '.palco .janela', start: 0, end: 'top 30%', scrub: 0.5, invalidateOnRefresh: true },
         },
       );
+      // Com mouse, o iPad inclina de leve para o lado do ponteiro (como os cartões do Acervo, mais fraco).
+      // Na .ipad-moldura (por CSS), separado do .ipad, que é o que anda com a rolagem.
+      if (mouse) {
+        const moldura = $('.palco .ipad-moldura');
+        const aoMover = (e) => {
+          const r = moldura.getBoundingClientRect();
+          moldura.classList.add('inclinando');
+          moldura.style.setProperty('--rx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+          moldura.style.setProperty('--ry', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+        };
+        const aoSair = () => {
+          moldura.classList.remove('inclinando');
+          moldura.style.removeProperty('--rx');
+          moldura.style.removeProperty('--ry');
+        };
+        moldura.addEventListener('pointermove', aoMover, { passive: true });
+        moldura.addEventListener('pointerleave', aoSair);
+        limpar.push(() => {
+          moldura.removeEventListener('pointermove', aoMover);
+          moldura.removeEventListener('pointerleave', aoSair);
+          aoSair();
+        });
+      }
       // O brilho de trás é forte com a janela deitada e some quando ela assenta.
       gsap.fromTo('.cena-brilho', { opacity: 1 }, {
         opacity: 0.25,
