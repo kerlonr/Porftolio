@@ -393,8 +393,17 @@
           limpar.push(() => sombra.remove());
           const prox = paineis[i + 1];
           const st = { trigger: prox, start: 'top bottom', end: () => `top top+=${topo() + (i + 1) * passo}`, scrub: true, invalidateOnRefresh: true };
-          gsap.to(p, { scale: 0.92, ease: 'none', scrollTrigger: st });
+          // O de trás fica levemente torto, como carta largada na pilha (um para cada lado).
+          gsap.to(p, { scale: 0.92, rotate: i % 2 ? 1.6 : -1.6, ease: 'none', scrollTrigger: st });
           gsap.fromTo(sombra, { opacity: 0 }, { opacity: 0.4, ease: 'none', scrollTrigger: { ...st } });
+          // O próximo chega como carta distribuída: vem de lado, na diagonal, girando e se endireitando no lugar.
+          // Lados alternados (direita, esquerda...). A subida vem da própria rolagem; o JS soma o deslize e o giro.
+          const lado = i % 2 ? -1 : 1;
+          gsap.fromTo(
+            prox,
+            { xPercent: 62 * lado, yPercent: 8, rotate: 13 * lado },
+            { xPercent: 0, yPercent: 0, rotate: 0, ease: 'power2.out', scrollTrigger: { ...st, scrub: 0.6 } },
+          );
         });
 
         // Encaixe em "pulos": quando a rolagem para entre dois cartões, a página vai até o mais certo.
