@@ -272,13 +272,30 @@
       const projetos = paineis.filter((p) => p.classList.contains('projeto'));
 
       // Clima escuro: a seção escurece e assume a cor do projeto que está na tela (cores no HTML: data-fundo / data-acento).
+      // Uma camada de fundo por projeto, trocadas só por opacidade (a placa de vídeo faz; nada é redesenhado).
+      // Antes a cor era animada por variável CSS: redesenhava a seção e as sombras a cada quadro e travava PC leve.
       vitrine.classList.add('imersiva');
-      limpar.push(() => vitrine.classList.remove('imersiva'));
+      const fundos = document.createElement('div');
+      fundos.className = 'vitrine-fundos';
+      fundos.setAttribute('aria-hidden', 'true');
+      const camadas = paineis.map((p) => {
+        const c = document.createElement('i');
+        c.style.cssText = `--f:${p.dataset.fundo};--a:${p.dataset.acento}`;
+        fundos.append(c);
+        return c;
+      });
+      vitrine.prepend(fundos);
+      limpar.push(() => {
+        vitrine.classList.remove('imersiva');
+        fundos.remove();
+        vitrine.style.removeProperty('--p-acento');
+      });
       let corAtual = null;
       const tingir = (p) => {
         if (!p || p === corAtual) return;
         corAtual = p;
-        gsap.to(vitrine, { '--p-fundo': p.dataset.fundo, '--p-acento': p.dataset.acento, duration: 0.9, ease: 'power2.out', overwrite: 'auto' });
+        camadas.forEach((c, i) => c.classList.toggle('ativa', paineis[i] === p));
+        vitrine.style.setProperty('--p-acento', p.dataset.acento); // só a barrinha de progresso usa
       };
       tingir(paineis[0]);
 
@@ -337,30 +354,6 @@
           scrollTrigger: { trigger: vitrine, start: 'top top', end: () => `+=${distancia()}`, scrub: true, invalidateOnRefresh: true },
         });
 
-        // Rastro de velocidade, só com transform (a placa de vídeo faz sozinha, leve até em PC fraco):
-        // com a corrida rápida, as imagens inclinam e esticam um pouco no sentido do movimento; parando, voltam.
-        // (Antes havia desfoque SVG nas imagens: redesenhava 1920px por quadro no processador e travava PC leve.)
-        const molduras = $$('.projeto-imagem', vitrine);
-        const inclinar = molduras.map((el) => gsap.quickTo(el, 'skewX', { duration: 0.4, ease: 'power3.out' }));
-        const esticar = molduras.map((el) => gsap.quickTo(el, 'scaleX', { duration: 0.4, ease: 'power3.out' }));
-        let antes = '';
-        const rastro = () => {
-          const st = corrida.scrollTrigger;
-          const v = st && st.isActive ? st.getVelocity() : 0;
-          const graus = Math.round(gsap.utils.clamp(-5, 5, -v / 900) * 10) / 10;
-          const escala = 1 + Math.round(Math.min(0.04, Math.abs(v) / 60000) * 1000) / 1000;
-          const agora = `${graus}|${escala}`;
-          if (agora === antes) return; // parado: nada a fazer neste quadro
-          antes = agora;
-          inclinar.forEach((f) => f(graus));
-          esticar.forEach((f) => f(escala));
-        };
-        gsap.ticker.add(rastro);
-        limpar.push(() => {
-          gsap.ticker.remove(rastro);
-          gsap.set(molduras, { clearProps: 'transform' });
-        });
-
         paineis.forEach((p, i) => {
           const primeiro = i === 0;
           // Gatilho "o painel chegou": o primeiro chega com a rolagem normal (antes do trilho andar).
@@ -377,18 +370,17 @@
 
           const janela = $('.projeto-imagem .janela', p);
           if (janela) {
-            // Chegada da imagem: o primeiro projeto sobe inclinado (como a janela do topo); os outros chegam voando
-            // de lado com a corrida, girados em 3D e menores, e assentam retos. Tudo preso à rolagem (vai e volta).
+            // Chegada da imagem: o primeiro projeto sobe inclinado (como a janela do topo); os outros deslizam
+            // um pouco mais devagar que a corrida (profundidade), menores e meio apagados, e assentam. Sem giro 3D.
             gsap.fromTo(
               janela,
               primeiro
                 ? { y: 140, rotateX: 22, scale: 0.86, opacity: 0.2, transformPerspective: 1400, transformOrigin: '50% 100%' }
-                : { xPercent: 16, rotateY: -20, scale: 0.9, opacity: 0.3, transformPerspective: 1400, transformOrigin: '0% 50%' },
+                : { xPercent: 14, scale: 0.92, opacity: 0.35, transformOrigin: '0% 50%' },
               {
                 y: 0,
                 xPercent: 0,
                 rotateX: 0,
-                rotateY: 0,
                 scale: 1,
                 opacity: 1,
                 ease: 'power2.out',
