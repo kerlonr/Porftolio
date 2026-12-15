@@ -98,11 +98,33 @@
 }
 
 html {
-  scrollbar-width: none; /* sem barra de rolagem visível (Firefox) */
   scroll-padding-top: 72px; /* a barra fixa não cobre o título ao clicar no menu */
 }
-html::-webkit-scrollbar {
-  display: none;
+/* Barra de rolagem fina e discreta: pílula cinza translúcida flutuando sobre a página, sem trilho.
+   Serve no fundo claro e nas seções escuras; escurece ao passar o mouse. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent; /* afasta a pílula da borda */
+  border-radius: 99px;
+  background: rgb(120 120 132 / 0.45) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background-color: rgb(120 120 132 / 0.75);
+}
+/* Firefox (só ele: no Chrome estas propriedades desligariam a pílula acima). */
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(120 120 132 / 0.5) transparent;
+  }
 }
 /* Regras que o Lenis pede (rolagem suave controlada por ele). */
 html.lenis,
