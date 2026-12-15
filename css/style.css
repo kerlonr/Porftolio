@@ -748,7 +748,9 @@ img {
   max-width: 1680px;
   margin-inline: auto;
   transform-origin: 50% 0;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 0.04), 0 40px 120px -40px rgb(10 22 51 / 0.45);
+  /* Sombra só embaixo, como um objeto flutuando: o espalhamento negativo esconde a sombra nas laterais e
+     em cima; o deslocamento para baixo a deixa aparecer só sob a janela. */
+  box-shadow: 0 34px 40px -30px rgb(10 22 51 / 0.32);
 }
 .janela-barra {
   position: relative;
