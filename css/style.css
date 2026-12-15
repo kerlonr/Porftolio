@@ -1432,25 +1432,10 @@ main {
 /* ========== 7. Projetos ========== */
 
 /* Sem movimento (sem JS ou com "menos movimento"): os projetos são uma pilha, um embaixo do outro.
-   Com movimento no desktop, o JS põe .corre: a vitrine fica presa e o trilho corre na horizontal. */
+   Com movimento, o JS põe .imersiva (cartões coloridos) e, no desktop, .empilha (cartões presos em pilha). */
 .vitrine {
   position: relative;
   overflow: clip; /* clip (não hidden): o foco do teclado não consegue rolar o contêiner por conta própria */
-}
-.vitrine-barra {
-  display: none;
-  position: absolute;
-  left: var(--margem);
-  right: var(--margem);
-  bottom: clamp(20px, 4vh, 40px);
-  height: 2px;
-  background: var(--divisoria);
-}
-.vitrine-barra i {
-  display: block;
-  height: 100%;
-  background: var(--p-acento, var(--azul));
-  transform-origin: 0 50%;
 }
 .trilho {
   display: flex;
@@ -1465,23 +1450,6 @@ main {
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   align-items: center;
   gap: clamp(28px, 3.5vw, 72px);
-}
-.vitrine.corre .vitrine-barra {
-  display: block;
-}
-.vitrine.corre .trilho {
-  flex-direction: row;
-  align-items: center;
-  gap: calc(var(--margem) * 2 + 8px); /* o painel vizinho fica fora da tela (sem fatia sobrando na borda) */
-  width: max-content;
-  height: 100svh;
-  /* Folga no fim para o painel do Acervo (mais estreito) também parar no centro. */
-  padding-right: calc((100vw - clamp(360px, 42vw, 820px)) / 2);
-  padding-block: 72px clamp(56px, 9vh, 96px);
-}
-.vitrine.corre .projeto {
-  width: calc(100vw - 2 * var(--margem));
-  max-height: 100%;
 }
 .projeto {
   position: relative;
@@ -1510,34 +1478,72 @@ main {
   background: var(--p-fundo);
   color: var(--escuro-texto);
 }
-/* Camadas de cor dos projetos (criadas pelo JS): só a ativa aparece; a troca é só de opacidade. */
-.vitrine-fundos,
-.vitrine-fundos i {
+/* Cartões: cada projeto na cor dele (--f fundo, --a acento, postos pelo JS a partir do HTML), com um brilho
+   do acento atrás da imagem. A sombra que escurece o cartão de trás é um elemento próprio (só opacidade). */
+.vitrine.imersiva {
+  background: #060912;
+  padding-block: clamp(64px, 8vw, 120px);
+}
+.vitrine.imersiva .trilho {
+  gap: 24px;
+}
+.vitrine.imersiva .cartao {
+  position: relative;
+  padding: clamp(24px, 4vw, 72px);
+  border-radius: clamp(24px, 2.4vw, 36px);
+  background:
+    radial-gradient(55% 70% at 78% 45%, color-mix(in srgb, var(--a) 22%, transparent), transparent 70%),
+    var(--f);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 -24px 60px -30px rgb(0 0 0 / 0.7);
+}
+.cartao-sombra {
   position: absolute;
   inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: #000;
+  opacity: 0;
   pointer-events: none;
 }
-.vitrine-fundos i {
-  background:
-    radial-gradient(55% 60% at 72% 50%, color-mix(in srgb, var(--a) 16%, transparent), transparent 70%),
-    var(--f);
-  opacity: 0;
-  transition: opacity 0.45s var(--suave, ease);
-  will-change: opacity;
+/* Desktop com movimento: pilha. Cartão da altura da tela (menos a folga em cima e o "baralho" de bordas). */
+.vitrine.empilha .trilho {
+  perspective: none; /* perspectiva vira "contêiner" de position: fixed e quebra o pino dos cartões */
+  gap: 22vh; /* tempo de rolagem até o próximo cartão subir por cima */
+  padding-block: 6vh 10vh;
 }
-.vitrine-fundos i.ativa {
-  opacity: 1;
+.vitrine.empilha .cartao {
+  height: calc(100svh - 12vh - 50px);
+  transform-origin: 50% 0;
+  will-change: transform;
 }
-.vitrine.imersiva .trilho,
-.vitrine.imersiva .vitrine-barra {
-  position: relative;
-  z-index: 1;
+.vitrine.empilha .projeto-imagem .janela img {
+  max-height: calc(100svh - 12vh - 50px - 2 * clamp(24px, min(4vw, 6vh), 72px) - 60px);
 }
-.vitrine.corre.imersiva .vitrine-barra {
-  position: absolute;
+/* O cartão tem altura fixa (a da tela): em telas baixas ou estreitas o texto encolhe junto para caber. */
+.vitrine.empilha .cartao {
+  padding: clamp(24px, min(4vw, 6vh), 72px);
 }
-.vitrine.imersiva:not(.corre) {
-  padding-block: clamp(64px, 8vw, 140px);
+.vitrine.empilha .projeto h3 {
+  font-size: clamp(40px, min(6.2vw, 11vh), 132px);
+}
+.vitrine.empilha .projeto-texto {
+  gap: min(16px, 1.6vh);
+}
+.vitrine.empilha .projeto-texto p:not(.projeto-num):not(.etiqueta) {
+  font-size: clamp(14px, min(1.1vw, 2vh), 19px);
+  line-height: 1.5;
+}
+/* Último cartão: o próprio convite para o Acervo, azul inteiro. */
+.vitrine.imersiva .painel-acervo {
+  background: radial-gradient(60% 80% at 80% 30%, rgb(255 255 255 / 0.14), transparent 70%), var(--azul);
+}
+.vitrine.imersiva .acervo {
+  padding: 0;
+  background: none;
+  box-shadow: none;
 }
 .vitrine.imersiva .projeto h3 {
   color: var(--branco);
@@ -1621,13 +1627,6 @@ main {
 .vitrine.imersiva .pontos i {
   background: rgb(255 255 255 / 0.22);
 }
-.vitrine.imersiva .vitrine-barra {
-  background: rgb(255 255 255 / 0.14);
-}
-.vitrine.imersiva .vitrine-barra i {
-  background: var(--p-acento);
-  transition: background-color 0.9s;
-}
 .vitrine.imersiva :focus-visible {
   outline-color: var(--branco);
 }
@@ -1678,16 +1677,10 @@ main {
   object-fit: cover;
   object-position: top;
 }
-.vitrine.corre .projeto-imagem .janela img {
-  max-height: calc(100svh - 300px);
-}
 /* Último painel: convite para o Acervo. */
 .painel-acervo {
   display: grid;
   place-items: center;
-}
-.vitrine.corre .painel-acervo {
-  width: clamp(360px, 42vw, 820px);
 }
 .acervo {
   display: flex;

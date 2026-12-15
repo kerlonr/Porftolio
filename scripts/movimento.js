@@ -309,40 +309,21 @@
       });
 
       // ---------- 7. Projetos ----------
+      // Cartões empilhando (escolha do dono, 15/12): cada projeto é um cartão grande na cor dele. No desktop, cada
+      // cartão fica preso no alto; o próximo sobe por cima e o de trás encolhe e escurece, como uma pilha de cartas.
+      // Encaixe: a rolagem para sempre com um cartão inteiro na tela (com resistência leve). No celular, coluna normal.
       const vitrine = $('#vitrine');
-      const trilho = $('.trilho', vitrine);
-      const paineis = $$('.trilho > li', vitrine);
+      const paineis = $$('.cartao', vitrine);
       const projetos = paineis.filter((p) => p.classList.contains('projeto'));
 
-      // Clima escuro: a seção escurece e assume a cor do projeto que está na tela (cores no HTML: data-fundo / data-acento).
-      // Uma camada de fundo por projeto, trocadas só por opacidade (a placa de vídeo faz; nada é redesenhado).
-      // Antes a cor era animada por variável CSS: redesenhava a seção e as sombras a cada quadro e travava PC leve.
       vitrine.classList.add('imersiva');
-      const fundos = document.createElement('div');
-      fundos.className = 'vitrine-fundos';
-      fundos.setAttribute('aria-hidden', 'true');
-      const camadas = paineis.map((p) => {
-        const c = document.createElement('i');
-        c.style.cssText = `--f:${p.dataset.fundo};--a:${p.dataset.acento}`;
-        fundos.append(c);
-        return c;
+      paineis.forEach((p) => {
+        p.style.setProperty('--f', p.dataset.fundo);
+        p.style.setProperty('--a', p.dataset.acento);
       });
-      vitrine.prepend(fundos);
-      limpar.push(() => {
-        vitrine.classList.remove('imersiva');
-        fundos.remove();
-        vitrine.style.removeProperty('--p-acento');
-      });
-      let corAtual = null;
-      const tingir = (p) => {
-        if (!p || p === corAtual) return;
-        corAtual = p;
-        camadas.forEach((c, i) => c.classList.toggle('ativa', paineis[i] === p));
-        vitrine.style.setProperty('--p-acento', p.dataset.acento); // só a barrinha de progresso usa
-      };
-      tingir(paineis[0]);
+      limpar.push(() => vitrine.classList.remove('imersiva'));
 
-      // Entrada estilo Mercedes: a seção nasce como um cartão arredondado no meio e se abre até a tela inteira.
+      // Entrada: a seção nasce como um cartão arredondado no meio e se abre até a tela inteira.
       gsap.fromTo(
         vitrine,
         { clipPath: 'inset(8% 6% 8% 6% round 40px)' },
@@ -366,186 +347,119 @@
         }
       });
 
-      let extraPreso = () => 0; // quanto a seção fica presa (só no desktop)
+      // Chegada do conteúdo de cada cartão (desktop e celular): letras, textos e imagem.
+      paineis.forEach((p) => {
+        const letras = $$('.letra', p);
+        if (letras.length) gsap.from(letras, { yPercent: 110, rotate: 6, stagger: 0.035, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 60%' } });
+        gsap.from($$('.projeto-texto > :not(h3), .acervo > *', p), { y: 40, opacity: 0, stagger: 0.06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 60%' } });
+        const janela = $('.projeto-imagem .janela', p);
+        if (janela) {
+          gsap.fromTo(janela, { y: 80, scale: 0.92, opacity: 0.4 }, { y: 0, scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: p, start: 'top bottom', end: 'top 25%', scrub: 0.5 } });
+        }
+      });
+
       if (desktop) {
-        vitrine.classList.add('corre'); // CSS do trilho horizontal
-        limpar.push(() => vitrine.classList.remove('corre'));
-        const distancia = () => trilho.scrollWidth - document.documentElement.clientWidth;
-        extraPreso = distancia;
-        // Fração da corrida em que cada painel fica no centro da tela.
-        const posicoes = () => {
-          const meio = document.documentElement.clientWidth / 2;
-          return paineis.map((p) => gsap.utils.clamp(0, 1, (p.offsetLeft + p.offsetWidth / 2 - meio) / distancia()));
-        };
-        const corrida = gsap.to(trilho, {
-          x: () => -distancia(),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: vitrine,
-            start: 'top top',
-            end: () => `+=${distancia()}`,
-            // O Lenis já suaviza a rolagem: um scrub curto acompanha sem ficar "boiando" depois de parar.
-            // Encaixe feito à mão logo abaixo (o snap do ScrollTrigger briga com o Lenis).
-            scrub: 0.5,
+        vitrine.classList.add('empilha');
+        limpar.push(() => vitrine.classList.remove('empilha'));
+        const n = paineis.length;
+        const passo = 20; // cada cartão para um pouco mais abaixo: as bordas dos de trás aparecem, como um baralho
+        const topo = () => Math.max(24, Math.round(innerHeight * 0.06));
+        const presos = paineis.map((p, i) =>
+          ScrollTrigger.create({
+            trigger: p,
+            start: () => `top top+=${topo() + i * passo}`,
+            endTrigger: paineis[n - 1],
+            end: () => `top top+=${topo() + (n - 1) * passo}`,
             pin: true,
+            pinSpacing: false,
             invalidateOnRefresh: true,
-          },
+          }),
+        );
+        // O de trás encolhe e escurece enquanto o próximo sobe por cima (só transform e opacidade).
+        paineis.forEach((p, i) => {
+          if (i === n - 1) return;
+          const sombra = document.createElement('i');
+          sombra.className = 'cartao-sombra';
+          sombra.setAttribute('aria-hidden', 'true');
+          p.append(sombra);
+          limpar.push(() => sombra.remove());
+          const prox = paineis[i + 1];
+          const st = { trigger: prox, start: 'top bottom', end: () => `top top+=${topo() + (i + 1) * passo}`, scrub: true, invalidateOnRefresh: true };
+          gsap.to(p, { scale: 0.92, ease: 'none', scrollTrigger: st });
+          gsap.fromTo(sombra, { opacity: 0 }, { opacity: 0.4, ease: 'none', scrollTrigger: { ...st } });
         });
-        // Encaixe em "pulos": quando a rolagem para no meio da corrida, a página vai até o painel mais certo e o
-        // deixa no centro. Resistência: só passa para o vizinho se o gesto andou mais que LIMIAR de um painel;
-        // menos que isso, volta para onde estava. Pedido do dono (15/12): 4 paradas (3 projetos + Acervo).
-        // Nas pontas (antes do 1º e depois do último) não faz nada: a página segue rolando para fora da seção.
+
+        // Encaixe em "pulos": quando a rolagem para entre dois cartões, a página vai até o mais certo.
+        // Resistência: só passa para o vizinho se o gesto andou mais que LIMIAR da distância; menos que isso, volta.
+        // Fora da pilha (antes do 1º e depois do último) não faz nada: a página segue rolando.
         if (lenis) {
-          const LIMIAR = 0.12; // ~2 cliques da roda do mouse
-          const st = corrida.scrollTrigger;
-          const pxDe = (f) => st.start + (st.end - st.start) * f;
-          // Posição em "painéis" (0 = 1º centrado, 1 = 2º...), com fração.
-          const emPaineis = (y, c) => {
-            const f = (y - st.start) / (st.end - st.start);
-            if (f <= c[0]) return 0;
-            for (let i = 0; i < c.length - 1; i++) if (f <= c[i + 1]) return i + (f - c[i]) / (c[i + 1] - c[i] || 1);
+          const LIMIAR = 0.12;
+          const paradas = () => presos.map((st) => st.start);
+          // Posição em "cartões" (0 = 1º no lugar, 1 = 2º...), com fração.
+          const emCartoes = (y, c) => {
+            if (y <= c[0]) return 0;
+            for (let i = 0; i < c.length - 1; i++) if (y <= c[i + 1]) return i + (y - c[i]) / (c[i + 1] - c[i] || 1);
             return c.length - 1;
           };
-          let ancora = 0; // painel onde o gesto começou
+          let ancora = 0;
           let gesto = false;
           let espera = null;
           const encaixar = () => {
             gesto = false;
             const y = lenis.scroll;
-            if (y <= st.start + 1 || y >= st.end - 1) {
-              ancora = y >= st.end - 1 ? paineis.length - 1 : 0;
+            const c = paradas();
+            if (y <= c[0] + 1 || y >= c[n - 1] - 1) {
+              ancora = y >= c[n - 1] - 1 ? n - 1 : 0;
               return;
             }
-            const c = posicoes();
-            const pos = emPaineis(y, c);
+            const pos = emCartoes(y, c);
             const d = pos - ancora;
             let alvo = Math.abs(d) < LIMIAR ? ancora : Math.abs(d) < 1 ? ancora + Math.sign(d) : Math.round(pos);
-            alvo = gsap.utils.clamp(0, paineis.length - 1, alvo);
+            alvo = gsap.utils.clamp(0, n - 1, alvo);
             ancora = alvo;
-            const destino = pxDe(c[alvo]);
-            if (Math.abs(destino - y) < 2) return;
+            if (Math.abs(c[alvo] - y) < 2) return;
             encaixando = true;
-            lenis.scrollTo(destino, {
-              duration: 0.85,
-              easing: (t) => 1 - Math.pow(1 - t, 4),
-              onComplete: () => (encaixando = false),
-            });
+            lenis.scrollTo(c[alvo], { duration: 0.85, easing: (t) => 1 - Math.pow(1 - t, 4), onComplete: () => (encaixando = false) });
           };
-          // Gesto do usuário (roda, toque): marca de onde partiu e cancela um encaixe em andamento.
           const aoGesto = () => {
             encaixando = false;
             if (!gesto) {
               gesto = true;
               const y = lenis.scroll;
-              if (y > st.start && y < st.end) ancora = Math.round(emPaineis(y, posicoes()));
+              const c = paradas();
+              if (y > c[0] && y < c[n - 1]) ancora = Math.round(emCartoes(y, c));
             }
           };
-          const aoRolarTrilho = () => {
+          const aoRolarPilha = () => {
             if (encaixando) return;
             clearTimeout(espera);
             espera = setTimeout(encaixar, 150);
           };
           const tirarGesto = lenis.on('virtual-scroll', aoGesto);
-          const tirarRolar = lenis.on('scroll', aoRolarTrilho);
+          const tirarRolar = lenis.on('scroll', aoRolarPilha);
           limpar.push(() => {
             clearTimeout(espera);
             tirarGesto?.();
             tirarRolar?.();
           });
         }
-        gsap.fromTo('.vitrine-barra i', { scaleX: 0 }, {
-          scaleX: 1,
-          ease: 'none',
-          scrollTrigger: { trigger: vitrine, start: 'top top', end: () => `+=${distancia()}`, scrub: true, invalidateOnRefresh: true },
-        });
 
-        paineis.forEach((p, i) => {
-          const primeiro = i === 0;
-          // Gatilho "o painel chegou": o primeiro chega com a rolagem normal (antes do trilho andar).
-          const chegou = (inicio) => (primeiro ? { trigger: vitrine, start: 'top 55%' } : { trigger: p, containerAnimation: corrida, start: inicio });
-
-          // A cor muda quando o meio do painel passa pelo meio da tela (nos dois sentidos).
-          ScrollTrigger.create({
-            trigger: p,
-            containerAnimation: corrida,
-            start: 'left 55%',
-            end: 'right 55%',
-            onToggle: (self) => self.isActive && tingir(p),
-          });
-
-          const janela = $('.projeto-imagem .janela', p);
-          if (janela) {
-            // Chegada da imagem: o primeiro projeto sobe inclinado (como a janela do topo); os outros deslizam
-            // um pouco mais devagar que a corrida (profundidade), menores e meio apagados, e assentam. Sem giro 3D.
-            gsap.fromTo(
-              janela,
-              primeiro
-                ? { y: 140, rotateX: 22, scale: 0.86, opacity: 0.2, transformPerspective: 1400, transformOrigin: '50% 100%' }
-                : { xPercent: 14, scale: 0.92, opacity: 0.35, transformOrigin: '0% 50%' },
-              {
-                y: 0,
-                xPercent: 0,
-                rotateX: 0,
-                scale: 1,
-                opacity: 1,
-                ease: 'power2.out',
-                scrollTrigger: primeiro
-                  ? { trigger: vitrine, start: 'top 90%', end: 'top 5%', scrub: 0.6 }
-                  : { trigger: p, containerAnimation: corrida, start: 'left 105%', end: 'left 45%', scrub: 0.4 },
-              },
-            );
-          }
-          const letras = $$('.letra', p);
-          if (letras.length) {
-            gsap.from(letras, { yPercent: 110, rotate: 8, stagger: 0.035, duration: 1.1, ease: 'expo.out', scrollTrigger: chegou('left 65%') });
-          }
-          gsap.from($$('.projeto-texto > :not(h3), .acervo > *', p), {
-            y: 50,
-            opacity: 0,
-            stagger: 0.06,
-            duration: 1,
-            ease: 'expo.out',
-            scrollTrigger: chegou('left 70%'),
-          });
-        });
-
-        // Teclado: focar um link de um projeto fora da tela leva a rolagem até ele.
+        // Teclado: focar um link de um cartão leva a rolagem até ele (no lugar, inteiro na tela).
         const aoFocar = (e) => {
-          const p = e.target.closest('.trilho > li');
+          const p = e.target.closest('.cartao');
           if (!p) return;
-          vitrine.scrollLeft = 0; // o navegador tenta rolar o contêiner por conta própria; a rolagem é da página
-          const st = corrida.scrollTrigger;
-          const fracao = posicoes()[paineis.indexOf(p)];
-          // Depois do quadro atual: o navegador também rola sozinho ao focar, e a nossa posição tem de vencer.
-          requestAnimationFrame(() => rolarAte(st.start + (st.end - st.start) * fracao, true));
+          const i = paineis.indexOf(p);
+          requestAnimationFrame(() => rolarAte(presos[i].start, true));
         };
         vitrine.addEventListener('focusin', aoFocar);
         limpar.push(() => vitrine.removeEventListener('focusin', aoFocar));
-      } else {
-        paineis.forEach((p) => {
-          ScrollTrigger.create({ trigger: p, start: 'top 55%', end: 'bottom 55%', onToggle: (self) => self.isActive && tingir(p) });
-          const janela = $('.projeto-imagem .janela', p);
-          if (janela) {
-            // Celular/tablet: a imagem sobe inclinada e assenta reta (como a janela do topo).
-            gsap.fromTo(
-              janela,
-              { y: 90, rotateX: 20, scale: 0.88, opacity: 0.2, transformPerspective: 1000, transformOrigin: '50% 100%' },
-              { y: 0, rotateX: 0, scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: janela, start: 'top bottom', end: 'top 45%', scrub: 0.5 } },
-            );
-          }
-          const letras = $$('.letra', p);
-          if (letras.length) gsap.from(letras, { yPercent: 110, stagger: 0.03, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 60%' } });
-          gsap.from($$('.projeto-texto > :not(h3), .acervo', p), { y: 50, opacity: 0, stagger: 0.05, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 75%' } });
-        });
       }
 
-      // A barra do topo vira vidro escuro enquanto passa por cima da seção escura. No desktop a seção fica presa:
-      // o trecho dura a altura da seção mais a corrida horizontal (o .pin-spacer não serve: o GSAP o zera durante o refresh).
-      const alturaEscura = () => vitrine.offsetHeight + extraPreso();
+      // A barra do topo vira vidro escuro enquanto passa por cima da seção escura.
       ScrollTrigger.create({
         trigger: vitrine,
         start: 'top 80px',
-        end: () => `+=${alturaEscura()}`,
+        end: 'bottom 80px',
         invalidateOnRefresh: true,
         toggleClass: { targets: '.barra', className: 'sobre-escuro' },
       });
