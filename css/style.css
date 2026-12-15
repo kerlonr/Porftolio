@@ -600,7 +600,7 @@ img {
 /* Tela cheia: nome e papel em cima, título gigante de ponta a ponta, texto e ações embaixo. */
 .home {
   position: relative;
-  min-height: 72svh; /* a janela inclinada aparece já na primeira tela: dá vontade de rolar */
+  min-height: calc(100svh - 130px); /* só a ponta da janela (barra e 1ª linha) aparece na primeira tela: dá vontade de rolar */
   display: flex;
   background: linear-gradient(180deg, var(--lavagem), var(--fundo) 85%);
   overflow: clip;
@@ -2111,7 +2111,7 @@ main {
     white-space: normal;
   }
   .home {
-    min-height: 62svh; /* no celular a janela também aparece na primeira tela */
+    min-height: calc(100svh - 110px); /* no celular também só a ponta */
   }
   .home-conteudo {
     padding-block: 120px 56px;

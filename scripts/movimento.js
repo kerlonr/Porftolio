@@ -144,19 +144,41 @@
       // a da página no topo (start: 0). Na carga, a cena sobe até essa posição (na .cena, para não brigar com a rolagem).
       // Sem recorte (clip-path): ele cortava a sombra e deixava um contorno duro.
       gsap.from('.palco .cena', { y: 160, opacity: 0, duration: 1.6, delay: 0.45, ease: 'expo.out' });
+      // Quanto subir a janela deitada para a borda de cima ficar onde a janela reta começaria (fim do topo):
+      // assim, em qualquer tela, aparece só a ponta (o CSS deixa ~130px dela na primeira tela).
+      const janelaPalco = $('.palco .janela');
+      const deitada = desktop ? { a: 26, s: 0.86, P: 1600 } : { a: 26, s: 0.9, P: 1000 };
+      // Mede de verdade: aplica a pose deitada por um instante e compara a borda de cima com a da janela reta.
+      // A subida acontece "lá no fundo" (a borda está afastada pela inclinação), então anda menos na tela:
+      // mede quanto anda e corrige na proporção (é linear).
+      const subirDeitada = () => {
+        const el = janelaPalco;
+        const antes = el.style.transform;
+        const topo = (y) => {
+          el.style.transform = `perspective(${deitada.P}px) translate(0px, ${y}px) rotateX(${deitada.a}deg) scale(${deitada.s})`;
+          return el.getBoundingClientRect().top;
+        };
+        el.style.transformOrigin = '50% 100%';
+        el.style.transform = 'none';
+        const reta = el.getBoundingClientRect().top;
+        const t0 = topo(0);
+        const queda = t0 - reta;
+        const anda = (topo(-queda) - t0) / -queda; // quanto a borda anda na tela por pixel de subida
+        el.style.transform = antes;
+        return anda > 0.05 ? -queda / anda : -queda;
+      };
       gsap.fromTo(
-        '.palco .janela',
-        desktop
-          ? { y: -300, rotateX: 26, scale: 0.86, transformPerspective: 1600, transformOrigin: '50% 100%' }
-          : { y: -110, rotateX: 26, scale: 0.9, transformPerspective: 1000, transformOrigin: '50% 100%' },
+        janelaPalco,
+        { y: subirDeitada, rotateX: deitada.a, scale: deitada.s, transformPerspective: deitada.P, transformOrigin: '50% 100%' },
         {
           y: 0,
           rotateX: 0,
           scale: 1,
           ease: 'power2.out',
+          immediateRender: true,
           scrollTrigger: desktop
-            ? { trigger: '.palco', start: 0, end: 'top 10%', scrub: 0.6 }
-            : { trigger: '.palco .janela', start: 0, end: 'top 30%', scrub: 0.5 },
+            ? { trigger: '.palco', start: 0, end: 'top 10%', scrub: 0.6, invalidateOnRefresh: true }
+            : { trigger: '.palco .janela', start: 0, end: 'top 30%', scrub: 0.5, invalidateOnRefresh: true },
         },
       );
       // O brilho de trás é forte com a janela deitada e some quando ela assenta.
