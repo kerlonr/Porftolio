@@ -354,7 +354,11 @@
         gsap.from($$('.projeto-texto > :not(h3)', p), { y: 40, opacity: 0, stagger: 0.06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 60%' } });
         const janela = $('.projeto-imagem .janela', p);
         if (janela) {
-          gsap.fromTo(janela, { y: 80, scale: 0.92, opacity: 0.4 }, { y: 0, scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: p, start: 'top bottom', end: 'top 25%', scrub: 0.5 } });
+          // Revelação "de pódio": a imagem abre por uma cortina de baixo para cima enquanto a foto recua do zoom.
+          const img = $('img', janela);
+          const rev = { trigger: p, start: 'top 85%', end: 'top 20%', scrub: 0.6 };
+          gsap.fromTo(janela, { clipPath: 'inset(100% 0% 0% 0% round 24px)', y: 60 }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', y: 0, ease: 'power3.out', scrollTrigger: rev });
+          if (img) gsap.fromTo(img, { scale: 1.25 }, { scale: 1, ease: 'power2.out', scrollTrigger: { ...rev } });
         }
       });
 
@@ -393,17 +397,8 @@
           limpar.push(() => sombra.remove());
           const prox = paineis[i + 1];
           const st = { trigger: prox, start: 'top bottom', end: () => `top top+=${topo() + (i + 1) * passo}`, scrub: true, invalidateOnRefresh: true };
-          // O de trás fica levemente torto, como carta largada na pilha (um para cada lado).
-          gsap.to(p, { scale: 0.92, rotate: i % 2 ? 1.6 : -1.6, ease: 'none', scrollTrigger: st });
-          gsap.fromTo(sombra, { opacity: 0 }, { opacity: 0.4, ease: 'none', scrollTrigger: { ...st } });
-          // O próximo chega como carta distribuída: vem de lado, na diagonal, girando e se endireitando no lugar.
-          // Lados alternados (direita, esquerda...). A subida vem da própria rolagem; o JS soma o deslize e o giro.
-          const lado = i % 2 ? -1 : 1;
-          gsap.fromTo(
-            prox,
-            { xPercent: 62 * lado, yPercent: 8, rotate: 13 * lado },
-            { xPercent: 0, yPercent: 0, rotate: 0, ease: 'power2.out', scrollTrigger: { ...st, scrub: 0.6 } },
-          );
+          gsap.to(p, { scale: 0.92, ease: 'none', scrollTrigger: st });
+          gsap.fromTo(sombra, { opacity: 0 }, { opacity: 0.5, ease: 'none', scrollTrigger: { ...st } });
         });
 
         // Encaixe em "pulos": quando a rolagem para entre dois cartões, a página vai até o mais certo.

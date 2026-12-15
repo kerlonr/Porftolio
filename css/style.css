@@ -1684,12 +1684,43 @@ main {
   color: var(--branco);
   overflow: hidden;
 }
+/* Detalhes de "equipe de F1": rótulos em caixa alta espaçada e um fio da cor do projeto ao lado do número. */
+.vitrine.imersiva .projeto {
+  overflow: hidden;
+}
+.vitrine.imersiva .projeto-texto {
+  position: relative;
+}
+.vitrine.imersiva .projeto-num {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.vitrine.imersiva .projeto-num::after {
+  content: '';
+  width: 56px;
+  height: 1px;
+  background: var(--p-acento);
+}
+.vitrine.imersiva .etiqueta {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.vitrine.imersiva .projeto-imagem .janela {
+  will-change: clip-path;
+}
+.vitrine.imersiva .projeto-imagem .janela img {
+  transform-origin: 50% 30%;
+}
 /* Fora da pilha: um cartão mais baixo que os projetos, logo depois deles. */
 .painel-acervo {
   margin-top: clamp(8px, 2vw, 24px);
 }
 .vitrine.empilha .painel-acervo {
-  margin-top: -15vh; /* encosta no último projeto: o vão da pilha é só para a troca de cartões */
+  position: relative;
+  z-index: 0; /* nunca por cima dos cartões da pilha */
+  margin-top: clamp(-120px, -10vh, -48px);
 }
 .acervo {
   height: clamp(360px, 44vh, 460px);
