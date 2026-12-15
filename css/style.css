@@ -1680,6 +1680,9 @@ main {
 .vitrine.imersiva .acervo .botao {
   background: var(--branco);
   color: var(--azul-hover);
+  /* O GSAP sobe o botão na chegada (movimento.js 7); com transição CSS de transform ele lia o valor no meio
+     da transição e o botão ficava preso 50px abaixo, comendo o respiro de baixo do cartão. */
+  transition-property: filter, box-shadow;
 }
 
 /* ========== 8. Contato ========== */
