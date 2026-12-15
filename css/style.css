@@ -730,10 +730,6 @@ img {
   color: var(--texto);
 }
 
-/* Palco: a janela do app ocupa quase a tela toda; no desktop fica presa enquanto se endireita. */
-.palco {
-  padding: 0 var(--margem) 32px;
-}
 /* Janela inclinada (20°, um pouco ampliada) que achata nos primeiros ~800px de rolagem (movimento.js). */
 .cena {
   width: 100%;
@@ -2055,9 +2051,6 @@ main {
 @media (max-width: 1000px) {
   .home-base {
     display: none; /* sem o convite para rolar no celular */
-  }
-  .palco {
-    padding-block: 0;
   }
   .app-corpo {
     grid-template-columns: minmax(0, 1fr);
