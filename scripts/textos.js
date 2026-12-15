@@ -10,7 +10,7 @@
 const TEXTOS = {
   pt: {
     titulo: 'Kerlon Ribeiro · IoT, Automação e Impressão 3D',
-    descricao: 'Kerlon Ribeiro: desenvolvedor de IoT e automação na Tecnicon e estudante de Engenharia de Computação na SETREM. Projetos: Bifrost, Atlas, Câmara 7 e Cubo³.',
+    descricao: 'Kerlon Ribeiro: desenvolvedor de IoT e automação na Tecnicon e estudante de Engenharia de Computação na SETREM. Projetos: Bifrost, Atlas e Cubo³.',
     menuSobre: 'Sobre',
     menuProjetos: 'Projetos',
     menuContato: 'Contato',
@@ -60,7 +60,6 @@ const TEXTOS = {
     projetosSub: 'Meus projetos principais. Todos os outros, de robôs a sites, estão explicados no Acervo.',
     visitarSite: 'Ver site',
     codigo: 'Código',
-    baixar: 'Baixar',
     verNoAcervo: 'Ver no Acervo',
 
     bifrostEtiqueta: 'Landing page de IoT',
@@ -77,11 +76,6 @@ const TEXTOS = {
     acervoBifrost: 'https://acervo.kerlonr.com.br/projetos/bifrost',
 
 
-    camaraEtiqueta: 'Jogo',
-    camara1: 'Jogo 2D de mineração e horror numa mina fictícia perto de Chernobyl, em abril de 1986. Você é um mineiro do Turno C e descobre aos poucos o que existe atrás da Câmara 7.',
-    camara2: 'Feito na Godot em pixel art, com instalador para Windows e atualização automática: o jogo baixa só o conteúdo novo (cerca de 4 MB), confere a integridade e nunca mexe nos seus saves.',
-    baixarCamara: 'Baixar o Câmara 7',
-    codigoCamara: 'Código do Câmara 7',
 
     acervoTitulo: 'Quer ver tudo?',
     acervoTexto: 'Robôs, gateways IoT, jogos e sistemas web, todos explicados no Acervo.',
@@ -103,8 +97,7 @@ const TEXTOS = {
     cuboEtiqueta: 'Gestão de impressão 3D',
     cubo1: 'O app de gestão da Cubo³, a empresa de impressão 3D que tenho com um sócio: estoque de filamento e insumos, catálogo de modelos, impressões, pedidos, vendas e lucro, no celular ou no navegador.',
     cubo2: 'Conversa com a impressora pelo Klipper: quando uma impressão termina, ela aparece esperando os gramas reais usados, e o celular acompanha o progresso ao vivo, sem Firebase. Sem conexão, as ações ficam numa fila e sincronizam quando ela volta.',
-    cuboAlt: 'Cubo³: a tela de controle da impressora no computador (extrusora, ventoinha, velocidade e ajuste de Z) e duas telas do celular, os primeiros passos no início e os custos da empresa',
-    camaraAlt: 'Tela de título do Câmara 7 em pixel art: o mineiro com uma lamparina diante da usina em chamas, à noite, sob o logotipo do jogo',
+    cuboAlt: 'Cubo³ no modo escuro: a tela inicial no computador, com a impressora imprimindo ao vivo (46%, temperaturas do bico e da mesa) e o resumo do mês com os valores escondidos, e a tela da impressora no celular, com pausa, temperaturas e controle dos eixos',
     appProjetos: 'Projetos',
     appLinks: 'Links',
     appMaker: 'Maker',
@@ -141,7 +134,7 @@ const TERM = {
   en: {
     neofetch: [
       ['Role', 'IoT · Automation · 3D printing'],
-      ['Projects', 'Bifrost, Atlas, Câmara 7, Cubo³'],
+      ['Projects', 'Bifrost, Atlas, Cubo³'],
       ['3D printing', 'Fusion360 → functional parts'],
       ['Protocols', 'ESP-NOW · LoRa · MQTT · Bluetooth LE'],
       ['Hardware', 'ESP32 · Raspberry Pi · Arduino'],
@@ -166,7 +159,7 @@ const TERM = {
   pt: {
     neofetch: [
       ['Área', 'IoT · Automação · Impressão 3D'],
-      ['Projetos', 'Bifrost, Atlas, Câmara 7, Cubo³'],
+      ['Projetos', 'Bifrost, Atlas, Cubo³'],
       ['Impressão 3D', 'Fusion360 → peças funcionais'],
       ['Protocolos', 'ESP-NOW · LoRa · MQTT · Bluetooth LE'],
       ['Hardware', 'ESP32 · Raspberry Pi · Arduino'],
